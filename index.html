@@ -200,6 +200,55 @@
   .diagram{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px}
   .diagram svg{display:block;width:100%;height:auto}
 
+  /* ---------- reporting dashboard widget ---------- */
+  .dash{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:24px}
+  .dash-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+  .dash-tabs{display:flex;gap:8px;overflow-x:auto;white-space:nowrap}
+  .dash-tab{font-family:var(--mono);font-size:.78rem;font-weight:600;padding:7px 13px;border-radius:8px;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+  .dash-tab.active{background:var(--teal);color:#06231f;border-color:var(--teal)}
+  .dash-scope{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+  .dash-scope select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;
+    padding:5px 10px;font-family:var(--mono);font-size:.78rem}
+  .dash-body{padding:20px}
+  .dash-panel{display:none}
+  .dash-panel.active{display:block}
+  .dash-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+    font-size:.84rem;color:var(--muted);margin-bottom:16px}
+  .dash-badge{font-family:var(--mono);font-size:.74rem;padding:4px 10px;border:1px solid var(--line);
+    border-radius:999px;color:var(--muted);background:var(--bg)}
+  .dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:760px){.dash-kpis{grid-template-columns:repeat(2,1fr)}}
+  .dash-kpi{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .dash-kpi .kl{font-size:.78rem;color:var(--muted)}
+  .dash-kpi .kv{font-family:var(--mono);font-size:1.35rem;font-weight:700;color:var(--teal);margin-top:4px}
+  .dash-kpi .ks{font-size:.76rem;color:var(--soft);margin-top:2px}
+  .dash-split{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+  @media(max-width:840px){.dash-split{grid-template-columns:1fr}}
+  .dash-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .dash-box h4{margin:0 0 10px;font-size:.94rem;color:var(--ink)}
+  .f-row{margin:10px 0}
+  .f-top{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;margin-bottom:4px}
+  .f-top span:last-child{font-family:var(--mono);color:var(--muted)}
+  .f-track{height:9px;background:var(--panel-2);border-radius:999px;overflow:hidden}
+  .f-fill{height:100%;border-radius:999px}
+  .dash-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  .dash-table{width:100%;min-width:620px;border-collapse:collapse;font-size:.84rem;text-align:left}
+  .dash-table th,.dash-table td{padding:10px 13px;border-bottom:1px solid var(--line)}
+  .dash-table th{font-family:var(--mono);font-size:.75rem;color:var(--muted);background:var(--panel-2)}
+  .dash-table tr:last-child td{border-bottom:none}
+  .st-pill{font-family:var(--mono);font-size:.74rem;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+  .log-item{padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);
+    font-family:var(--mono);font-size:.78rem;margin-top:8px}
+  .rep-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+  @media(max-width:900px){.rep-strip{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.rep-strip{grid-template-columns:1fr}}
+  .rep-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .rep-card .rk{font-family:var(--mono);font-size:.74rem;color:var(--teal);margin-bottom:4px}
+  .rep-card h4{margin:0 0 5px;font-size:.96rem;color:var(--ink)}
+  .rep-card p{margin:0;font-size:.84rem;color:var(--muted);line-height:1.5}
+
   footer{border-top:1px solid var(--line);padding:46px 0;color:var(--muted);font-size:.92rem}
   footer a{color:var(--ink)}
 
@@ -227,6 +276,7 @@
       <a href="#system">System</a>
       <a href="#impact">Impact</a>
       <a href="#architecture">Architecture</a>
+      <a href="#reporting">Reporting</a>
       <a href="#role-matching" class="t-teal">Role Matching</a>
       <a href="#candidate-flow" class="t-blue">Candidate Flow</a>
       <a href="#config">Config</a>
@@ -242,10 +292,10 @@
   <div class="wrap">
     <p class="eyebrow">Walkthrough</p>
     <div class="frame">
-      <video src="assets/demo.mp4?v=4" poster="assets/demo-poster.jpg?v=4" autoplay muted loop playsinline controls preload="metadata"></video>
+      <video src="assets/demo.mp4?v=5" poster="assets/demo-poster.jpg?v=5" autoplay muted loop playsinline controls preload="metadata"></video>
       <div class="vbar">
-        <span>Guided walkthrough &middot; plays automatically &middot; tap <b style="color:var(--ink)">unmute</b> for music</span>
-        <a class="vdl" href="assets/demo.mp4?v=4" download>&darr; Download video</a>
+        <span>Workflow execution demo (2:26) &middot; plays automatically &middot; tap <b style="color:var(--ink)">unmute</b> for audio</span>
+        <a class="vdl" href="assets/demo.mp4?v=5" download>&darr; Download video</a>
       </div>
     </div>
   </div>
@@ -398,6 +448,13 @@
         <path class="lh" d="M670,378 H605" marker-end="url(#arr)" />
         <text class="lbl" x="637" y="350" text-anchor="middle">JSON</text>
 
+        <rect class="b ba" x="670" y="204" width="290" height="92" rx="10"/>
+        <text class="t" x="815" y="236" text-anchor="middle">Reporting &amp; Stakeholder Layer</text>
+        <text class="s" x="815" y="256" text-anchor="middle">Executive BI · Notion Live Views</text>
+        <text class="m" x="815" y="274" text-anchor="middle">Slack run updates · SLA &amp; cost telemetry</text>
+        <path class="ln" d="M605,295 C640,295 635,250 670,250" marker-end="url(#arr)"/>
+        <path class="ln" d="M605,175 C640,175 635,235 670,235" marker-end="url(#arr)"/>
+
         <rect class="b ba" x="845" y="60" width="115" height="120" rx="10"/>
         <text class="t" x="902" y="110" text-anchor="middle" font-size="13">Ranked</text>
         <text class="t" x="902" y="128" text-anchor="middle" font-size="13">Shortlist</text>
@@ -408,6 +465,183 @@
       </svg>
     </div>
     <p class="muted" style="font-size:.86rem;margin-top:10px">Every box is an isolated, independently deployable service. Failure in one (e.g. WhatsApp) cannot block another (e.g. matching). The workspace is the single source of truth; services are stateless and idempotent.</p>
+  </div>
+</section>
+
+<!-- ============ DASHBOARDS & REPORTING ============ -->
+<section id="reporting">
+  <div class="wrap">
+    <p class="eyebrow">Stakeholder Visibility · Live Reporting</p>
+    <h2>Every automation ships with live dashboards for senior stakeholders</h2>
+    <p class="lede">An unattended system only earns executive trust when leadership can verify funnel conversion, SLA compliance, and AI spend without reading raw logs. Every workflow writes structured telemetry into the data layer—powering tool-agnostic <b>Executive BI dashboards</b>, live <b>Notion</b> operational views, and <b>Railway / Slack</b> run alerts.</p>
+
+    <div class="dash">
+      <div class="dash-bar">
+        <div class="dash-tabs" role="tablist" aria-label="Stakeholder dashboard views">
+          <button type="button" class="dash-tab active" data-dtab="bi">01 · Executive BI (Funnel &amp; SLAs)</button>
+          <button type="button" class="dash-tab" data-dtab="notion">02 · Notion (Live Ops)</button>
+          <button type="button" class="dash-tab" data-dtab="telemetry">03 · Railway &amp; Slack (Telemetry)</button>
+        </div>
+        <div class="dash-scope">
+          <label for="dashScope">Scope:</label>
+          <select id="dashScope">
+            <option value="all">Full Platform (Projects 01 + 02)</option>
+            <option value="matching">Project 01 · Role Matching</option>
+            <option value="comms">Project 02 · Candidate Flow</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dash-body">
+        <!-- Tab 1: Executive BI -->
+        <div class="dash-panel active" id="dpanel-bi">
+          <div class="dash-meta">
+            <span><b style="color:var(--ink)">Executive BI Dashboard</b> — Sanitized preview of weekly &amp; on-demand leadership reporting</span>
+            <span class="dash-badge">Audience: VP / Head of Talent / CEO</span>
+          </div>
+          <div class="dash-kpis" id="dashKpiGrid"></div>
+          <div class="dash-split">
+            <div class="dash-box">
+              <h4>Six-Stage Funnel Reduction (Sanitized Run)</h4>
+              <div class="f-row">
+                <div class="f-top"><span>Stage 1–2 · Pool Scan &amp; Keyword Overlap</span><span>40,000 rows</span></div>
+                <div class="f-track"><div class="f-fill" style="width:100%;background:var(--blue)"></div></div>
+              </div>
+              <div class="f-row">
+                <div class="f-top"><span>Stage 3–4 · Hard Eligibility &amp; Priority Buckets</span><span>~24,000 eligible</span></div>
+                <div class="f-track"><div class="f-fill" style="width:60%;background:#38bdf8"></div></div>
+              </div>
+              <div class="f-row">
+                <div class="f-top"><span>Stage 5 · DeepSeek LLM Scoring</span><span>20,000+ scored</span></div>
+                <div class="f-track"><div class="f-fill" style="width:52%;background:var(--teal)"></div></div>
+              </div>
+              <div class="f-row">
+                <div class="f-top"><span>Stage 6 · Qualified Shortlist + Backfill</span><span>Ranked shortlist</span></div>
+                <div class="f-track"><div class="f-fill" style="width:14%;background:#3fb950"></div></div>
+              </div>
+            </div>
+            <div class="dash-box">
+              <h4>Why Deterministic Pre-Filtering Matters</h4>
+              <p class="muted" style="font-size:.84rem;margin:0 0 12px">LLM calls are reserved strictly for candidates passing keyword &amp; eligibility gates.</p>
+              <div class="f-row">
+                <div class="f-top"><span>Filtered locally (0 LLM tokens)</span><span>~50%</span></div>
+                <div class="f-track"><div class="f-fill" style="width:50%;background:var(--blue)"></div></div>
+              </div>
+              <div class="f-row">
+                <div class="f-top"><span>Scored by DeepSeek LLM</span><span>20,000+</span></div>
+                <div class="f-track"><div class="f-fill" style="width:50%;background:var(--teal)"></div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem">
+                <div><div class="muted">Pooling SLA</div><div style="font-family:var(--mono);font-weight:700;color:#3fb950">~1 wk → 45–120m</div></div>
+                <div><div class="muted">Postmark Bounce</div><div style="font-family:var(--mono);font-weight:700;color:#3fb950">&lt; 1.0%</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Notion Live Ops -->
+        <div class="dash-panel" id="dpanel-notion">
+          <div class="dash-meta">
+            <span><b style="color:var(--ink)">Notion Live Workspace Views</b> — Single source of truth connecting Projects 01 &amp; 02</span>
+            <span class="dash-badge">Audience: Recruiters &amp; Hiring Managers</span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Candidate (Sanitized)</th>
+                  <th>Stage Gate</th>
+                  <th>Match Score</th>
+                  <th>Interview Status</th>
+                  <th>Written Rationale (Auto-Populated)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>Candidate #A-1042</b></td>
+                  <td><span class="st-pill" style="color:#3fb950">Qualified · Stage 6</span></td>
+                  <td style="font-family:var(--mono);font-weight:700">92 / 100</td>
+                  <td>Transcript Scored (60s)</td>
+                  <td class="muted">Strong domain alignment + verified language requirement</td>
+                </tr>
+                <tr>
+                  <td><b>Candidate #A-1089</b></td>
+                  <td><span class="st-pill" style="color:#3fb950">Qualified · Stage 6</span></td>
+                  <td style="font-family:var(--mono);font-weight:700">87 / 100</td>
+                  <td>WhatsApp Reminder Sent</td>
+                  <td class="muted">Meets rubric core criteria; location eligible</td>
+                </tr>
+                <tr>
+                  <td><b>Candidate #B-2410</b></td>
+                  <td><span class="st-pill" style="color:var(--warn)">Backfill · Stage 6</span></td>
+                  <td style="font-family:var(--mono);font-weight:700">71 / 100</td>
+                  <td>Pending Review</td>
+                  <td class="muted">Flagged <code>fallback_selected_below_threshold=true</code></td>
+                </tr>
+                <tr>
+                  <td><b>Candidate #C-3904</b></td>
+                  <td><span class="st-pill" style="color:var(--muted)">Excluded · Stage 3</span></td>
+                  <td style="font-family:var(--mono);color:var(--muted)">—</td>
+                  <td class="muted">Not invited</td>
+                  <td class="muted">Hard filter exclusion logged for auditability</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid g3" style="margin-top:14px">
+            <div class="dash-box"><h4>Role-Based Governance</h4><p class="muted" style="font-size:.82rem;margin:0">Permissions and schemas designed so teams see actionable shortlists without breaking automation properties.</p></div>
+            <div class="dash-box"><h4>Explainable Decisions</h4><p class="muted" style="font-size:.82rem;margin:0">Every shortlisted or backfilled row ships with a structured score and written rationale—no black boxes.</p></div>
+            <div class="dash-box"><h4>Rollup-Ready Fields</h4><p class="muted" style="font-size:.82rem;margin:0">Consistent timestamps and status enums power workspace rollups and downstream BI dashboards.</p></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Railway & Slack Telemetry -->
+        <div class="dash-panel" id="dpanel-telemetry">
+          <div class="dash-meta">
+            <span><b style="color:var(--ink)">Railway + Slack Live Telemetry</b> — Real-time observability across 14+ deployed services</span>
+            <span class="dash-badge">Audience: Ops Lead &amp; Engineering</span>
+          </div>
+          <div class="grid g2">
+            <div class="dash-box">
+              <h4>#recruiting-automation-alerts <span style="font-family:var(--mono);font-size:.76rem;color:#3fb950;font-weight:400">● Live Stream</span></h4>
+              <div class="log-item"><div style="color:var(--teal);font-weight:700">[START] Role Matching Run · #ROLE-418</div><div class="muted">Pool: 40,000 rows · Queue: sequential · Semaphore: 100</div></div>
+              <div class="log-item"><div style="color:var(--ink);font-weight:700">[PROGRESS] Stage 5 DeepSeek Scoring</div><div class="muted">14,200 / 20,400 scored · Notion retries: 3 (within 180s window)</div></div>
+              <div class="log-item"><div style="color:#3fb950;font-weight:700">[DONE] Shortlist written to Notion in 98 min</div><div class="muted">0 unhandled failures · 100% idempotent write-back verified</div></div>
+            </div>
+            <div class="dash-box">
+              <h4>Railway Service Telemetry &amp; Guardrails</h4>
+              <div class="log-item" style="display:flex;justify-content:space-between;gap:8px"><span>Matching Engine (Python / FastAPI)</span><span style="color:#3fb950">90–120m / run</span></div>
+              <div class="log-item" style="display:flex;justify-content:space-between;gap:8px"><span>CV Parser Webhook (Node / Express)</span><span style="color:#3fb950">&lt; 60s latency</span></div>
+              <div class="log-item" style="display:flex;justify-content:space-between;gap:8px"><span>Interview Transcript Poller + Scorer</span><span style="color:#3fb950">~60s post-call</span></div>
+              <div class="log-item" style="display:flex;justify-content:space-between;gap:8px"><span>WhatsApp + Email Sweeps (Twilio / Postmark)</span><span style="color:#3fb950">2,000+/day · &lt;1% bounce</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rep-strip">
+      <div class="rep-card">
+        <div class="rk">Project 01 · Role Matching</div>
+        <h4>Funnel &amp; Cost Telemetry</h4>
+        <p>Tracks pool reduction, LLM calls avoided locally, and Slack start/progress/done run updates.</p>
+      </div>
+      <div class="rep-card">
+        <div class="rk">Project 02 · Candidate Flow</div>
+        <h4>Comms &amp; SLA Dashboards</h4>
+        <p>Monitors 2,000+ daily sends, &lt;1% Postmark bounce rate, and ~60s interview transcript sync.</p>
+      </div>
+      <div class="rep-card">
+        <div class="rk">Amazon · KM Automation</div>
+        <h4>Intake &amp; Triage SLA Tracking</h4>
+        <p>Automated Knowledge Management request routing &amp; SLA reporting (1 hour → 5 minutes).</p>
+      </div>
+      <div class="rep-card">
+        <div class="rk">Lawazem · Catalogue Automation</div>
+        <h4>Direct-to-CEO KPI Reporting</h4>
+        <p>Automated 3,000+ SKU namings in month 1 alongside live marketplace reporting to the CEO.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -589,6 +823,8 @@
       <span class="chip">Twilio <span>· WhatsApp</span></span>
       <span class="chip">Hireflix · Fireflies <span>· transcripts</span></span>
       <span class="chip">Slack <span>· status comms</span></span>
+      <span class="chip">Executive BI <span>· funnel &amp; SLA dashboards</span></span>
+      <span class="chip">Live Telemetry <span>· Railway &amp; Notion rollups</span></span>
       <span class="chip">Railway <span>· deploy</span></span>
       <span class="chip">Webhooks <span>· event-driven</span></span>
       <span class="chip">Cron <span>· scheduled jobs</span></span>
@@ -636,6 +872,46 @@
         a.addEventListener('click',function(){ nav.classList.remove('open'); tog.setAttribute('aria-expanded','false'); });
       });
     }
+
+    var kpiData = {
+      all: [
+        { l: "Database Scanned / Run", v: "40,000", s: "Full candidate pool", c: "var(--teal)" },
+        { l: "LLM Scored / Run", v: "20,000+", s: "DeepSeek structured rubric", c: "var(--blue)" },
+        { l: "Daily Comms Throughput", v: "2,000+/day", s: "Twilio WhatsApp + Postmark", c: "#3fb950" },
+        { l: "Email Bounce Rate", v: "< 1.0%", s: "Automated validation + caps", c: "#3fb950" }
+      ],
+      matching: [
+        { l: "Rows Scanned", v: "40,000", s: "Stage 2–3 pre-filtered", c: "var(--teal)" },
+        { l: "LLM API Calls", v: "20,000+", s: "Global semaphore = 100", c: "var(--blue)" },
+        { l: "Full Run Duration", v: "90–120m", s: "Down from ~1 week manual", c: "#3fb950" },
+        { l: "Notion Retry Window", v: "10 / 180s", s: "Idempotent write-back", c: "var(--warn)" }
+      ],
+      comms: [
+        { l: "Deployed Services", v: "14 svc", s: "Node / Express on Railway", c: "var(--blue)" },
+        { l: "WhatsApp Reminder SLA", v: "< 1 min", s: "Down from 3 days manual", c: "#3fb950" },
+        { l: "Transcript → Notion", v: "~60 sec", s: "Polls until 100% complete", c: "var(--teal)" },
+        { l: "CV Parse Latency", v: "< 60 sec", s: "Webhook-triggered on submit", c: "#3fb950" }
+      ]
+    };
+    var kpiGrid = document.getElementById('dashKpiGrid');
+    var scopeSel = document.getElementById('dashScope');
+    function renderDashKpis(scope){
+      if(!kpiGrid) return;
+      kpiGrid.innerHTML = (kpiData[scope] || kpiData.all).map(function(k){
+        return '<div class="dash-kpi"><div class="kl">'+k.l+'</div><div class="kv" style="color:'+k.c+'">'+k.v+'</div><div class="ks">'+k.s+'</div></div>';
+      }).join('');
+    }
+    if(scopeSel){
+      scopeSel.addEventListener('change', function(e){ renderDashKpis(e.target.value); });
+      renderDashKpis('all');
+    }
+    document.querySelectorAll('.dash-tab').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var target = btn.getAttribute('data-dtab');
+        document.querySelectorAll('.dash-tab').forEach(function(b){ b.classList.toggle('active', b === btn); });
+        document.querySelectorAll('.dash-panel').forEach(function(p){ p.classList.toggle('active', p.id === 'dpanel-' + target); });
+      });
+    });
   })();
 </script>
 

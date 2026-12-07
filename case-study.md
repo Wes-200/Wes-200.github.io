@@ -134,6 +134,16 @@ Fewer qualified matches than the run target, expected:
 
 ---
 
+## Stakeholder dashboards and live reporting
+
+Unattended automations only earn executive trust when senior stakeholders can verify funnel conversion, SLA compliance, and AI spend without reading raw logs. Every service writes structured fields and timestamps into the data layer to power three reporting layers:
+
+- **Executive BI dashboards:** Funnel reduction across stages (`40,000` scanned → filtered → `20,000+` scored → shortlisted), LLM calls saved by deterministic pre-filtering, daily send volume (`2,000+/day`), and email bounce health (`<1%`).
+- **Notion live operational views:** Role-governed boards for hiring managers where every candidate row includes a match score, a written rationale, and explicit backfill flags (`fallback_selected_below_threshold=true`).
+- **Railway and Slack run telemetry:** Automated Slack updates (`[START]`, `[PROGRESS]`, `[DONE]`, and failure alerts with direct Notion links) alongside per-service latency and retry observability.
+
+---
+
 ## Results
 
 Read this two ways, because two audiences care about two different things.

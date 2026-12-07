@@ -231,6 +231,40 @@ const term = [
 ];
 s.addText(term, {x:tx+0.35, y:2.55, w:tw-0.7, h:4.0, fontFace:MONO, fontSize:12, lineSpacingMultiple:1.15, valign:"top" });
 
+/* ---------- 7b · STAKEHOLDER REPORTING ---------- */
+s = pptx.addSlide(); bg(s);
+eyebrow(s, "Stakeholder Visibility"); title(s, "Dashboards & live reporting built into every workflow");
+s.addText("Unattended automations only earn leadership trust when senior stakeholders can verify funnel conversion, SLAs, and AI spend without reading logs.",
+  { x:M, y:1.82, w:11.9, h:0.65, fontFace:BODY, fontSize:15.5, color:MUTED });
+const repCols = [
+  ["Executive BI Dashboards", TEAL, "VP / Head of Talent / CEO", [
+    "Funnel conversion: 40k scanned -> filtered -> 20k+ scored -> shortlist",
+    "Cost control: ~50% local pre-filtering savings tracked per run",
+    "Comms & SLA health: 2,000+/day throughput, <1% Postmark bounce"
+  ]],
+  ["Notion Live Ops Views", BLUE, "Recruiters & Hiring Managers", [
+    "Role-governed database views synced by Projects 01 & 02",
+    "Every match ships with a score + written rationale (no black boxes)",
+    "Explicit backfill flags (fallback_selected_below_threshold=true)"
+  ]],
+  ["Railway & Slack Telemetry", TEAL, "Ops Lead & Engineering", [
+    "Automated Slack alerts at [START], [PROGRESS], and [DONE]",
+    "Direct Notion links on completion or error",
+    "Per-service latency (~60s CV & transcript sync) and retry metrics"
+  ]]
+];
+repCols.forEach((col,i)=>{
+  const x = M + i*4.02;
+  card(s, x, 2.62, 3.8, 3.95, PANEL);
+  s.addShape(pptx.ShapeType.rect,{ x:x, y:2.62, w:3.8, h:0.06, fill:{color:col[1]}, line:{type:"none"} });
+  s.addText(col[0],{ x:x+0.28, y:2.82, w:3.24, h:0.42, fontFace:H, fontSize:16, bold:true, color:col[1] });
+  s.addText(col[2],{ x:x+0.28, y:3.22, w:3.24, h:0.3, fontFace:MONO, fontSize:10.5, color:SOFT });
+  const bullets = col[3].map(t=>({ text:t, options:{ bullet:{indent:14}, breakLine:true } }));
+  s.addText(bullets,{ x:x+0.28, y:3.65, w:3.24, h:2.7, fontFace:BODY, fontSize:12.5, color:MUTED, lineSpacingMultiple:1.08, paraSpaceAfter:8, valign:"top" });
+});
+s.addText("Structured scores, timestamps, and skip reasons are written into the schema by design—never bolted on.",
+  { x:M, y:6.82, w:11.9, h:0.35, fontFace:BODY, fontSize:12.5, italic:true, color:SOFT, align:"center" });
+
 /* ---------- 8 · IMPACT ---------- */
 s = pptx.addSlide(); bg(s);
 eyebrow(s, "Impact"); title(s, "What the automation delivers");
