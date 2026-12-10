@@ -1,0 +1,30 @@
+n8n Portfolio Workflows
+
+Sixteen n8n workflows, one folder each. Every folder holds the same three files:
+
+  workflow.json    the workflow itself, ready to import
+  description.txt  the client-facing write-up for that workflow
+  canvas.png       screenshot of the workflow canvas
+
+How to import one: open any workflow in n8n, use the ... menu next to the workflow name, choose Import JSON, and pick that folder's workflow.json. The file carries its own name, nodes and layout, so nothing needs to be rebuilt by hand.
+
+Before a workflow runs, the third-party calls need real endpoints and credentials. Those are HTTP Request nodes pointing at Postmark, Twilio, Slack, Notion, Buffer, Linear and a few internal APIs, with placeholder hosts and REPLACE markers where a key or an id belongs. Nothing is connected and nothing runs until those are filled in.
+
+The set, in order of size:
+
+01 Campaign Copy QA Gate                simple, 6 nodes
+02 SMS Segment and Encoding Check       simple, 3 nodes
+03 Help Centre Stale Page Sweep         simple, 5 nodes
+04 Release Notes Publisher              mid, 7 nodes, three publish branches
+05 Doc Impact Triage                    mid, 7 nodes, scored routing
+06 Recruitment Stage Router             mid, 9 nodes, four stage branches
+07 Interview Reminder Sequence          mid, 6 nodes, timed send
+08 Arabic Glossary QA                   mid, 5 nodes
+09 Localisation Sample Picker           mid, 6 nodes
+10 Single-Source Documentation Build    complex, 10 nodes, validation gate and two build branches
+11 Knowledge Base Gap Detector          complex, 9 nodes, clustering and threshold
+12 Content Calendar Sync                mid, 6 nodes
+13 Meeting Decisions to Decision Log    mid, 6 nodes
+14 Translation Handoff Packager         complex, 10 nodes, wait and poll loop
+15 Customer Feedback to FAQ Drafts      complex, 8 nodes
+16 - Internal Context Ingestion        Pulls content from Slack, Google Drive, Gong and Notion into a single context index, normalizes and chunks it, tags each chunk against a taxonomy, then dedupes and flags stale content for review.
