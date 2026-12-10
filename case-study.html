@@ -127,9 +127,9 @@ minute, and updates Notion with a completed interview's details and
 status within about 60 seconds.</li>
 </ul>
 <p>The interesting part is not "it uses an LLM." It's the judgment about
-<strong>when not to</strong>: roughly 90% of the work runs on DeepSeek
-where reasoning is needed, while parsing, filtering, and routing are
-handled by regex and deterministic logic so no tokens are wasted. And it
+<strong>when not to</strong>: DeepSeek is reserved for judgment-heavy
+scoring, while roughly 50% of the candidate pool is filtered locally by
+regex, keywords, and deterministic rules with zero LLM tokens. And it
 all runs <strong>unattended, in production, against rate-limited
 third-party APIs</strong>, staying correct, affordable, and recoverable
 while doing so.</p>
@@ -413,10 +413,10 @@ Slack.</em></p>
 <p><strong>For the technical team (why those numbers are even
 possible):</strong></p>
 <ul>
-<li><strong>AI only where it earns its keep:</strong> roughly 90% of the
-work runs on DeepSeek where reasoning is genuinely needed; parsing,
-filtering, and routing run on regex and deterministic logic, so no
-tokens are wasted.</li>
+<li><strong>AI only where it earns its keep:</strong> DeepSeek is
+reserved for judgment-heavy scoring, while roughly 50% of the candidate
+pool is filtered locally by regex, keywords, and deterministic rules
+with zero LLM tokens.</li>
 <li>The 40,000-row scan stays cheap because the funnel runs free filters
 first and only sends the narrowed pool to DeepSeek.</li>
 <li>The run stays inside third-party quotas through a sequential queue,
