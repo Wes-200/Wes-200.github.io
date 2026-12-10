@@ -1,0 +1,228 @@
+{
+ "name": "Content Calendar Sync",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "days",
+       "daysInterval": 1,
+       "triggerAtHour": 7,
+       "triggerAtMinute": 30
+      }
+     ]
+    }
+   },
+   "id": "n1",
+   "name": "Daily calendar check",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/collections/REPLACE/query",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { filter: { property: 'Status', select: { equals: 'Approved' } } } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      },
+      {
+       "name": "workspace platform-Version",
+       "value": "2022-06-28"
+      }
+     ]
+    }
+   },
+   "id": "n2",
+   "name": "Query content calendar",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const rows = items[0].json.results || [];\nconst horizon = Date.now() + 48 * 3600 * 1000;\nreturn rows.map(r => {\n  const p = r.properties || {};\n  const title = p.Title && p.Title.title && p.Title.title[0] ? p.Title.title[0].plain_text : 'Untitled';\n  const channel = p.Channel && p.Channel.select ? p.Channel.select.name : 'unscheduled';\n  const publishAt = p.PublishAt && p.PublishAt.date ? p.PublishAt.date.start : '';\n  return { json: { id: r.id, title, channel, publishAt, dueSoon: publishAt ? Date.parse(publishAt) <= horizon : false } };\n});"
+   },
+   "id": "n3",
+   "name": "Normalise posts and flag due dates",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c85991",
+       "leftValue": "={{ $json.dueSoon }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n4",
+   "name": "Due in the next 48 hours?",
+   "type": "n8n-nodes-base.filter",
+   "typeVersion": 2.2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com serviceapp.com/1/updates/create.json",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { text: $json.title, scheduled_at: $json.publishAt, profile_ids: [$json.channel] } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Queue to the scheduler",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "s1",
+       "name": "queued",
+       "value": "={{ $json.title }}",
+       "type": "string"
+      },
+      {
+       "id": "s2",
+       "name": "channel",
+       "value": "={{ $json.channel }}",
+       "type": "string"
+      },
+      {
+       "id": "s3",
+       "name": "queuedAt",
+       "value": "={{ $now.toISO() }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "n6",
+   "name": "Log the queue result",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    1100,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Daily calendar check": {
+   "main": [
+    [
+     {
+      "node": "Query content calendar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Query content calendar": {
+   "main": [
+    [
+     {
+      "node": "Normalise posts and flag due dates",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Normalise posts and flag due dates": {
+   "main": [
+    [
+     {
+      "node": "Due in the next 48 hours?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Due in the next 48 hours?": {
+   "main": [
+    [
+     {
+      "node": "Queue to the scheduler",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Queue to the scheduler": {
+   "main": [
+    [
+     {
+      "node": "Log the queue result",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

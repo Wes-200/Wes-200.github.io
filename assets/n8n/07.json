@@ -1,0 +1,193 @@
+{
+ "name": "Interview Reminder Sequence",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "hours",
+       "hoursInterval": 1
+      }
+     ]
+    }
+   },
+   "id": "n1",
+   "name": "Hourly check",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.example.com/records/interviews",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer REPLACE"
+      }
+     ]
+    }
+   },
+   "id": "n2",
+   "name": "Get tomorrow's interviews",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "fieldToSplitOut": "records",
+    "options": {}
+   },
+   "id": "n3",
+   "name": "One item per interview",
+   "type": "n8n-nodes-base.splitOut",
+   "typeVersion": 1,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "resume": "timeInterval",
+    "amount": 15,
+    "unit": "minutes"
+   },
+   "id": "n4",
+   "name": "Wait for reminder window",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/messages",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { To: $json.fields.phone, From: '+10000000000', Body: 'Reminder: your interview is tomorrow at ' + $json.fields.time + '. Join here: ' + $json.fields.link } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Send SMS reminder",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "PATCH",
+    "url": "https://api.example.com/records/interviews",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { fields: { reminded: true, remindedAt: $now.toISO() } } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n6",
+   "name": "Mark reminder sent",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Hourly check": {
+   "main": [
+    [
+     {
+      "node": "Get tomorrow's interviews",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Get tomorrow's interviews": {
+   "main": [
+    [
+     {
+      "node": "One item per interview",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "One item per interview": {
+   "main": [
+    [
+     {
+      "node": "Wait for reminder window",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Wait for reminder window": {
+   "main": [
+    [
+     {
+      "node": "Send SMS reminder",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send SMS reminder": {
+   "main": [
+    [
+     {
+      "node": "Mark reminder sent",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

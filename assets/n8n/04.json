@@ -1,0 +1,351 @@
+{
+ "name": "Release Notes Publisher",
+ "nodes": [
+  {
+   "parameters": {
+    "path": "release-shipped",
+    "httpMethod": "POST",
+    "responseMode": "onReceived",
+    "options": {}
+   },
+   "id": "n1",
+   "name": "Release marked shipped",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const r = items[0].json;\nconst version = r.version || 'unreleased';\nconst changes = (r.changes || []).map(c => '- ' + c);\nconst en = 'v' + version + ' ' + (r.title || '') + '\\n' + changes.join('\\n');\nconst ar = 'الإصدار ' + version + ' ' + (r.titleAr || r.title || '') + '\\n' + changes.join('\\n');\nreturn [{ json: { version, en, ar, channel: r.channel || 'website', link: r.link || '' } }];"
+   },
+   "id": "n2",
+   "name": "Draft English and Arabic",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c59273",
+          "leftValue": "={{ $json.channel }}",
+          "rightValue": "website",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "website"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c59273",
+          "leftValue": "={{ $json.channel }}",
+          "rightValue": "social channel",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "social channel"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c59273",
+          "leftValue": "={{ $json.channel }}",
+          "rightValue": "in-app",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "in-app"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "n3",
+   "name": "Which channel?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/api/changelog",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { version: $json.version, body: $json.en } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n4",
+   "name": "Publish to changelog",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    -200
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com serviceapp.com/1/updates/create.json",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { text: $json.en, profile_ids: ['REPLACE_PROFILE'] } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Schedule social post",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "PATCH",
+    "url": "https://api.example.com/api/banner",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { headline: $json.version, body: $json.en } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n6",
+   "name": "Update in-app banner",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 3,
+    "options": {}
+   },
+   "id": "n7",
+   "name": "Collect publish results",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "s1",
+       "name": "version",
+       "value": "={{ $json.version }}",
+       "type": "string"
+      },
+      {
+       "id": "s2",
+       "name": "publishedAt",
+       "value": "={{ $now.toISO() }}",
+       "type": "string"
+      },
+      {
+       "id": "s3",
+       "name": "channels",
+       "value": "website, social, in-app",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "n8",
+   "name": "Log release",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    1100,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Release marked shipped": {
+   "main": [
+    [
+     {
+      "node": "Draft English and Arabic",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Draft English and Arabic": {
+   "main": [
+    [
+     {
+      "node": "Which channel?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Which channel?": {
+   "main": [
+    [
+     {
+      "node": "Publish to changelog",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Schedule social post",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Update in-app banner",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Publish to changelog": {
+   "main": [
+    [
+     {
+      "node": "Collect publish results",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Schedule social post": {
+   "main": [
+    [
+     {
+      "node": "Collect publish results",
+      "type": "main",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Update in-app banner": {
+   "main": [
+    [
+     {
+      "node": "Collect publish results",
+      "type": "main",
+      "index": 2
+     }
+    ]
+   ]
+  },
+  "Collect publish results": {
+   "main": [
+    [
+     {
+      "node": "Log release",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

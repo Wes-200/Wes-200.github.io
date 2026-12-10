@@ -1,0 +1,77 @@
+{
+ "name": "SMS Segment and Encoding Check",
+ "nodes": [
+  {
+   "parameters": {
+    "path": "sms-check",
+    "httpMethod": "POST",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "n1",
+   "name": "SMS copy received",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const gsm = /^[\\u0000-\\u007F€£¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!\"#¤%&'()*+,\\-./:;<=>?¡ÄÖÑÜ§¿äöñüà\\s]*$/;\nconst out = [];\nfor (const item of items) {\n  const text = item.json.text || '';\n  const unicode = !gsm.test(text);\n  const single = unicode ? 70 : 160;\n  const multi = unicode ? 67 : 153;\n  const segments = text.length <= single ? 1 : Math.ceil(text.length / multi);\n  const outside = [...new Set(text.split('').filter(ch => !gsm.test(ch)))];\n  out.push({ json: {\n    segments,\n    encoding: unicode ? 'UCS-2' : 'GSM-7',\n    characters: text.length,\n    charactersOutsideGsm: outside,\n    linkNeedsShortening: /https?:\\/\\/[^\\s]{20,}/.test(text)\n  }});\n}\nreturn out;"
+   },
+   "id": "n2",
+   "name": "Count segments",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ $json }}",
+    "options": {}
+   },
+   "id": "n3",
+   "name": "Return report",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4,
+   "position": [
+    440,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "SMS copy received": {
+   "main": [
+    [
+     {
+      "node": "Count segments",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Count segments": {
+   "main": [
+    [
+     {
+      "node": "Return report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

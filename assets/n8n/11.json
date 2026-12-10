@@ -1,0 +1,305 @@
+{
+ "name": "Knowledge Base Gap Detector",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "weeksInterval": 1,
+       "triggerAtDay": [
+        1
+       ],
+       "triggerAtHour": 7,
+       "triggerAtMinute": 0
+      }
+     ]
+    }
+   },
+   "id": "n1",
+   "name": "Weekly gap scan",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.example.com/support/threads?since=7d",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer REPLACE"
+      }
+     ]
+    }
+   },
+   "id": "n2",
+   "name": "Pull the week's support threads",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const threads = items[0].json.threads || [];\nconst stop = new Set(['the','and','for','with','this','that','how','can','you','not','was','have','from','they','what','when']);\nconst clusters = {};\nfor (const t of threads) {\n  const words = String(t.subject || '').toLowerCase().replace(/[^a-z0-9\\s]/g, ' ').split(/\\s+/).filter(w => w.length > 3 && !stop.has(w));\n  const topic = words.slice(0, 3).join(' ');\n  if (!topic) continue;\n  clusters[topic] = clusters[topic] || { topic, volume: 0, examples: [] };\n  clusters[topic].volume += 1;\n  if (clusters[topic].examples.length < 3) clusters[topic].examples.push(t.subject);\n}\nreturn Object.values(clusters).map(c => ({ json: c }));"
+   },
+   "id": "n3",
+   "name": "Group questions by topic",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c19469",
+       "leftValue": "={{ $json.volume }}",
+       "rightValue": 8,
+       "operator": {
+        "type": "number",
+        "operation": "gte"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n4",
+   "name": "Crosses the volume line?",
+   "type": "n8n-nodes-base.filter",
+   "typeVersion": 2.2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "removeDuplicateItems",
+    "compare": "selectedFields",
+    "fieldsToCompare": "topic",
+    "options": {}
+   },
+   "id": "n5",
+   "name": "One row per topic",
+   "type": "n8n-nodes-base.removeDuplicates",
+   "typeVersion": 2,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c92318",
+       "leftValue": "={{ $json.topic }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "notEmpty",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n6",
+   "name": "Anything worth writing?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1100,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/graphql",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { query: 'mutation { issueCreate(input: { title: \"Documentation gap: ' + $json.topic + '\", teamId: \"REPLACE\" }) { success } }' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n7",
+   "name": "Open documentation gaps",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    -120
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/chat/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { channel: '#docs-team', text: 'Top gap this week: ' + $json.topic + ' (' + $json.volume + ' threads)' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n8",
+   "name": "Post the week's list",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    -120
+   ]
+  },
+  {
+   "parameters": {},
+   "id": "n9",
+   "name": "Log a quiet week",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    1320,
+    120
+   ]
+  }
+ ],
+ "connections": {
+  "Weekly gap scan": {
+   "main": [
+    [
+     {
+      "node": "Pull the week's support threads",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pull the week's support threads": {
+   "main": [
+    [
+     {
+      "node": "Group questions by topic",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Group questions by topic": {
+   "main": [
+    [
+     {
+      "node": "Crosses the volume line?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Crosses the volume line?": {
+   "main": [
+    [
+     {
+      "node": "One row per topic",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "One row per topic": {
+   "main": [
+    [
+     {
+      "node": "Anything worth writing?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Anything worth writing?": {
+   "main": [
+    [
+     {
+      "node": "Open documentation gaps",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Log a quiet week",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Open documentation gaps": {
+   "main": [
+    [
+     {
+      "node": "Post the week's list",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

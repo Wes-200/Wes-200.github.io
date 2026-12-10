@@ -1,0 +1,412 @@
+{
+ "name": "Recruitment Stage Router",
+ "nodes": [
+  {
+   "parameters": {
+    "path": "applicant-stage",
+    "httpMethod": "POST",
+    "responseMode": "onReceived",
+    "options": {}
+   },
+   "id": "n1",
+   "name": "Applicant stage changed",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const a = items[0].json;\nreturn [{ json: {\n  name: a.name || '',\n  email: a.email || '',\n  phone: a.phone || '',\n  role: a.role || '',\n  stage: (a.stage || '').toLowerCase(),\n  interviewAt: a.interviewAt || '',\n  recruiter: a.recruiter || 'talent'\n}}];"
+   },
+   "id": "n2",
+   "name": "Normalise applicant",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c2939",
+          "leftValue": "={{ $json.stage }}",
+          "rightValue": "screen",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "screen"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c2939",
+          "leftValue": "={{ $json.stage }}",
+          "rightValue": "interview",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "interview"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c2939",
+          "leftValue": "={{ $json.stage }}",
+          "rightValue": "offer",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "offer"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c2939",
+          "leftValue": "={{ $json.stage }}",
+          "rightValue": "rejected",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "rejected"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "n3",
+   "name": "Route by stage",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/email/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { From: 'talent@example.com', To: $json.email, Subject: 'Next step for ' + $json.role, TextBody: 'Hello ' + $json.name + ', we would like to book a short call.' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n4",
+   "name": "Send screening email",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    -300
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/calendar/events",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { summary: 'Interview: ' + $json.name + ' for ' + $json.role, start: { dateTime: $json.interviewAt } } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Create interview slot",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/email/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { From: 'talent@example.com', To: $json.email, Subject: 'Your offer for ' + $json.role, TextBody: 'Hello ' + $json.name + ', the offer pack is attached.' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n6",
+   "name": "Send offer pack",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/email/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { From: 'talent@example.com', To: $json.email, Subject: 'Update on your application', TextBody: 'Hello ' + $json.name + ', thank you for the time you gave us.' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n7",
+   "name": "Send rejection note",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 4,
+    "options": {}
+   },
+   "id": "n8",
+   "name": "Collect stage results",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/chat/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { channel: '#talent', text: $json.stage + ': ' + $json.name + ' for ' + $json.role } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n9",
+   "name": "Note for recruiter",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Applicant stage changed": {
+   "main": [
+    [
+     {
+      "node": "Normalise applicant",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Normalise applicant": {
+   "main": [
+    [
+     {
+      "node": "Route by stage",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Route by stage": {
+   "main": [
+    [
+     {
+      "node": "Send screening email",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Create interview slot",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Send offer pack",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Send rejection note",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send screening email": {
+   "main": [
+    [
+     {
+      "node": "Collect stage results",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Create interview slot": {
+   "main": [
+    [
+     {
+      "node": "Collect stage results",
+      "type": "main",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Send offer pack": {
+   "main": [
+    [
+     {
+      "node": "Collect stage results",
+      "type": "main",
+      "index": 2
+     }
+    ]
+   ]
+  },
+  "Send rejection note": {
+   "main": [
+    [
+     {
+      "node": "Collect stage results",
+      "type": "main",
+      "index": 3
+     }
+    ]
+   ]
+  },
+  "Collect stage results": {
+   "main": [
+    [
+     {
+      "node": "Note for recruiter",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

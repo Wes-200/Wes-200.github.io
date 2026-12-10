@@ -1,0 +1,342 @@
+{
+ "name": "Single-Source Documentation Build",
+ "nodes": [
+  {
+   "parameters": {
+    "path": "source-published",
+    "httpMethod": "POST",
+    "responseMode": "onReceived",
+    "options": {}
+   },
+   "id": "n1",
+   "name": "Source document published",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.example.com/paligo/publications/={{ $json.publicationId }}/xml",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer REPLACE"
+      }
+     ]
+    }
+   },
+   "id": "n2",
+   "name": "Fetch source XML",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "xmlToJson",
+    "dataPropertyName": "doc",
+    "options": {}
+   },
+   "id": "n3",
+   "name": "Parse topics",
+   "type": "n8n-nodes-base.xml",
+   "typeVersion": 1,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const doc = items[0].json.doc || {};\nconst topics = doc.topics || [];\nconst errors = [];\nconst seen = new Set();\nfor (const t of topics) {\n  if (!t.title) errors.push(t.id + ': missing title');\n  if (!t.body || String(t.body).trim().length < 40) errors.push(t.id + ': empty body');\n  for (const ref of t.xrefs || []) {\n    if (!topics.find(x => x.id === ref)) errors.push(t.id + ': broken cross reference to ' + ref);\n  }\n  if (seen.has(t.id)) errors.push(t.id + ': duplicate topic id');\n  seen.add(t.id);\n}\nreturn [{ json: { valid: errors.length === 0, errors, topicCount: topics.length, version: doc.version || 'unversioned' } }];"
+   },
+   "id": "n4",
+   "name": "Validate structure",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c23056",
+       "leftValue": "={{ $json.valid }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n5",
+   "name": "Structure valid?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/helpcentre/render",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { version: $json.version, topics: $json.topicCount } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n6",
+   "name": "Render help centre pages",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    -140
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/pdf/jobs",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { version: $json.version, format: 'a4' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n7",
+   "name": "Queue PDF build",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    -140
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/chat/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { channel: '#docs-build', text: 'Build stopped, ' + $json.errors.length + ' problems: ' + $json.errors.join('; ') } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n8",
+   "name": "Report build errors",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    140
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 2,
+    "options": {}
+   },
+   "id": "n9",
+   "name": "Collect build results",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    1540,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/chat/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { channel: '#docs-team', text: 'Documentation version ' + ($json.version || 'unknown') + ' finished building.' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n10",
+   "name": "Announce new version",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1760,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Source document published": {
+   "main": [
+    [
+     {
+      "node": "Fetch source XML",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fetch source XML": {
+   "main": [
+    [
+     {
+      "node": "Parse topics",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Parse topics": {
+   "main": [
+    [
+     {
+      "node": "Validate structure",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Validate structure": {
+   "main": [
+    [
+     {
+      "node": "Structure valid?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Structure valid?": {
+   "main": [
+    [
+     {
+      "node": "Render help centre pages",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Report build errors",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Render help centre pages": {
+   "main": [
+    [
+     {
+      "node": "Queue PDF build",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Queue PDF build": {
+   "main": [
+    [
+     {
+      "node": "Collect build results",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Report build errors": {
+   "main": [
+    [
+     {
+      "node": "Collect build results",
+      "type": "main",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Collect build results": {
+   "main": [
+    [
+     {
+      "node": "Announce new version",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

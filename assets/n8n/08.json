@@ -1,0 +1,148 @@
+{
+ "name": "Arabic Glossary QA",
+ "nodes": [
+  {
+   "parameters": {},
+   "id": "n1",
+   "name": "Batch delivered",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.example.com/localisation/batches/latest",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer REPLACE"
+      }
+     ]
+    }
+   },
+   "id": "n2",
+   "name": "Fetch delivered batch",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const batch = items[0].json;\nconst glossary = batch.glossary || {};\nconst findings = [];\nfor (const s of batch.segments || []) {\n  const source = (s.source || '').toLowerCase();\n  const target = s.target || '';\n  for (const [en, ar] of Object.entries(glossary)) {\n    if (!source.includes(en.toLowerCase())) continue;\n    if (target.includes(ar)) continue;\n    findings.push({ json: { segmentId: s.id, term: en, expected: ar, used: target.slice(0, 80), translator: s.translator || 'unassigned' } });\n  }\n}\nreturn findings;"
+   },
+   "id": "n3",
+   "name": "Check terms against glossary",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "aggregate": "aggregateAllItemData",
+    "options": {}
+   },
+   "id": "n4",
+   "name": "Build scorecard",
+   "type": "n8n-nodes-base.aggregate",
+   "typeVersion": 1,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/pages",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { parent: { database_id: 'REPLACE' }, properties: { Name: { title: [{ text: { content: 'Glossary QA ' + $now.toFormat('yyyy-MM-dd') } }] }, Findings: { number: $json.data.length } } } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      },
+      {
+       "name": "workspace platform-Version",
+       "value": "2022-06-28"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "File QA report",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Batch delivered": {
+   "main": [
+    [
+     {
+      "node": "Fetch delivered batch",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fetch delivered batch": {
+   "main": [
+    [
+     {
+      "node": "Check terms against glossary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check terms against glossary": {
+   "main": [
+    [
+     {
+      "node": "Build scorecard",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build scorecard": {
+   "main": [
+    [
+     {
+      "node": "File QA report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

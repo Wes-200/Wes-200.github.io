@@ -66,7 +66,7 @@
   nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
   nav .brand{font-family:var(--mono);font-weight:600;color:var(--ink);font-size:.92rem;cursor:pointer}
   nav .brand:hover{color:var(--accent);text-decoration:none}
-  nav .links{display:flex;gap:20px;font-size:.88rem;align-items:center}
+  nav .links{display:flex;gap:15px;font-size:.86rem;align-items:center}
   nav .links a{color:var(--muted)}
   nav .links a:hover{color:var(--ink);text-decoration:none}
   nav .links a.t-teal:hover{color:var(--teal)}
@@ -249,6 +249,44 @@
   .rep-card h4{margin:0 0 5px;font-size:.96rem;color:var(--ink)}
   .rep-card p{margin:0;font-size:.84rem;color:var(--muted);line-height:1.5}
 
+  /* ---------- n8n master-detail gallery ---------- */
+  .n8n-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;margin-bottom:14px}
+  .n8n-fbtn{font-family:var(--mono);font-size:.78rem;padding:7px 13px;border-radius:8px;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+  .n8n-fbtn.on{background:var(--teal);color:#06231f;border-color:var(--teal);font-weight:700}
+  .n8n-shell{display:grid;grid-template-columns:330px 1fr;background:var(--panel);
+    border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  @media(max-width:860px){.n8n-shell{grid-template-columns:1fr}}
+  .n8n-list{border-right:1px solid var(--line);max-height:580px;overflow-y:auto;background:var(--panel-2)}
+  @media(max-width:860px){.n8n-list{border-right:none;border-bottom:1px solid var(--line);max-height:240px}}
+  .n8n-row{padding:12px 15px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:3px}
+  .n8n-row:hover{background:rgba(94,234,212,.06)}
+  .n8n-row.on{background:rgba(94,234,212,.12);border-left:3px solid var(--teal)}
+  .n8n-rt{font-weight:600;font-size:.88rem;color:var(--ink)}
+  .n8n-rm{font-family:var(--mono);font-size:.73rem;color:var(--soft);display:flex;gap:10px;flex-wrap:wrap}
+  .n8n-detail{padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  .n8n-dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+  .n8n-dh h3{margin:2px 0 0;font-size:1.18rem}
+  .n8n-badges{display:flex;gap:7px;flex-wrap:wrap}
+  .n8n-bdg{font-family:var(--mono);font-size:.74rem;padding:4px 10px;border:1px solid var(--line);
+    border-radius:999px;background:var(--bg);color:var(--teal)}
+  .n8n-canvas{background:#0a0e14;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in}
+  .n8n-canvas img{display:block;width:100%;height:auto;max-height:310px;object-fit:contain;background:#0a0e14}
+  .n8n-desc{color:var(--muted);font-size:.92rem;white-space:pre-line;margin:0;line-height:1.55}
+  .n8n-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .n8n-chip{font-family:var(--mono);font-size:.74rem;padding:4px 8px;border:1px solid var(--line);
+    border-radius:6px;background:var(--bg);color:var(--muted)}
+  .n8n-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .n8n-btn{font-family:var(--mono);font-size:.78rem;padding:8px 14px;border-radius:8px;border:1px solid var(--teal);
+    color:#06231f;background:var(--teal);font-weight:700;cursor:pointer;display:inline-block}
+  .n8n-btn:hover{filter:brightness(1.08);text-decoration:none}
+  .n8n-btn.ghost{background:var(--bg);color:var(--ink);border-color:var(--line)}
+  .n8n-btn.ghost:hover{border-color:var(--teal)}
+  .n8n-modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;
+    justify-content:center;padding:20px;z-index:100}
+  .n8n-modal.open{display:flex}
+  .n8n-modal img{max-width:94vw;max-height:90vh;border-radius:10px;border:1px solid var(--line);background:#0a0e14}
+
   footer{border-top:1px solid var(--line);padding:46px 0;color:var(--muted);font-size:.92rem}
   footer a{color:var(--ink)}
 
@@ -280,6 +318,7 @@
       <a href="#role-matching" class="t-teal">Role Matching</a>
       <a href="#candidate-flow" class="t-blue">Candidate Flow</a>
       <a href="#config">Config</a>
+      <a href="#n8n">n8n</a>
       <a href="#writing">Writing</a>
       <a href="#stack">Stack</a>
       <a href="cv.html" class="nav-cv" target="_blank" rel="noopener">CV</a>
@@ -314,6 +353,7 @@
     </div>
     <div class="cta">
       <a class="btn primary" href="#system">Read the case study ↓</a>
+      <a class="btn ghost" href="#n8n">16 n8n Blueprints ↓</a>
       <a class="btn ghost" href="Wessam-Mandour-CV.pdf" download>Download CV (PDF)</a>
       <a class="btn ghost" href="cv.html" target="_blank" rel="noopener">View CV online</a>
       <a class="btn ghost" href="case-study.html">Long-form write-up</a>
@@ -685,11 +725,11 @@
     <h3 style="margin-top:38px">Reliability &amp; error handling (how it survives 20,000+ calls a run)</h3>
     <p class="muted" style="margin-top:4px">Drawn from the actual service. This is what separates a production engine from a loop that calls an API.</p>
     <div style="margin-top:14px">
-      <details class="qa" open>
+      <details class="qa">
         <summary>How are DeepSeek failures and bad responses handled?</summary>
         <div class="ans"><p>Scoring calls go out over raw HTTPX (chosen over the SDK to control the auth headers and debug 401s directly), each with a <b>90-second timeout</b> and <b>up to 7 retries</b> using exponential backoff plus jitter, capped at 60s per wait. The handling is status-aware: a <code>429</code> honours the <b>Retry-After header</b> when present and otherwise backs off; <b>5xx</b> server errors retry; any <b>other 4xx fails fast</b>, because retrying a malformed request just wastes time. Timeouts, connection/read errors, <b>empty completions, a missing content field, and invalid JSON</b> are all retried as one <code>RetryableLLMOutputError</code> that logs the finish reason, the message keys, and a content preview, so a bad batch is diagnosable from the logs.</p></div>
       </details>
-      <details class="qa" open>
+      <details class="qa">
         <summary>How are Notion's rate limits and pagination failures handled?</summary>
         <div class="ans"><p>Every Notion call runs through a retry wrapper that allows <b>up to 10 attempts inside a 180-second window</b>, with jittered backoff capped at 45s and a <b>longer base delay for 503 availability errors</b> than for ordinary transient ones; it honours <code>Retry-After</code> and uses a 120s client timeout. An <b>expired/invalid pagination cursor is treated as fatal</b> in place, you can't retry it, so during a full crawl it triggers a <b>5-minute cool-down and a single clean restart</b>. A truncated ~2 MB JSON response is deliberately <b>not</b> retried, since the same page size would just fail again; the fix is a smaller page size, and the log says so.</p></div>
       </details>
@@ -741,11 +781,11 @@
     <h3 style="margin-top:38px">Reliability &amp; error handling (2,000+ messages a day, unattended)</h3>
     <p class="muted" style="margin-top:4px">Drawn from the actual services. Sending at volume to third parties is mostly an exercise in <i>not</i> getting throttled or double-sending.</p>
     <div style="margin-top:14px">
-      <details class="qa" open>
+      <details class="qa">
         <summary>How does email stay inside Postmark's limits and never double-send?</summary>
         <div class="ans"><p>The email service enforces <b>hourly and daily send caps</b> using a sliding window of send timestamps, and throws a cap error rather than overshoot. Requests retry on <code>408 / 429 / 5xx</code> with exponential backoff (default 3 attempts), and on a transient error the <b>sequential send queue cools down for 5 minutes</b> before continuing. Sends are spaced ~1 second apart, and a WhatsApp follow-up only fires ~2 minutes after a confirmed successful email, so the same candidate is never hit twice at once.</p></div>
       </details>
-      <details class="qa" open>
+      <details class="qa">
         <summary>How does the transcript fetch guarantee a complete interview?</summary>
         <div class="ans"><p>It counts how many answers actually have transcription text and compares that to the question count, refusing to proceed until <b>every answer is transcribed</b>, with a marker-based parser as a fallback when the provider returns a single merged block. It <b>polls for up to 10 minutes at 60-second intervals</b>; if that window passes it <b>degrades gracefully</b> to writing whatever partial transcript exists, or just the URL and status, rather than hanging. Calls to the interview API are throttled to roughly <b>3 requests per second</b>, and a candidate's email must match exactly after trimming whitespace before any row is touched.</p></div>
       </details>
@@ -777,6 +817,25 @@
       <div class="card"><h3>Same code, different database</h3><p>Each branch points at a different <b>Notion database in the same workspace</b> through env vars. New database, new deployment, no code change.</p></div>
     </div>
     <p class="callout" style="margin-top:20px">⚙︎ The payoff: when a client wants the same automation pointed at a <b>different database</b>, tuned to a <b>different setting</b>, or run on a <b>different reminder timeframe</b>, it redeploys to a new space in about <b>5 minutes</b>. New environment variables and a redeploy, never new code.</p>
+  </div>
+</section>
+
+<!-- ============ N8N WORKFLOW BLUEPRINTS ============ -->
+<section id="n8n">
+  <div class="wrap">
+    <p class="eyebrow">n8n Capability Showcase · Mocked Demonstration Blueprints</p>
+    <h2>16 mocked n8n workflows built to demonstrate n8n architecture</h2>
+    <p class="lede">Beyond the custom Python and Node services above, these 16 blueprints demonstrate how I structure event-driven triggers, branching routers, retry/wait loops, deduplication, and quality gates in <b>n8n</b> across documentation, localization, recruiting, and operations.</p>
+    <p class="callout" style="margin-top:14px"><b>Mocked Demonstration Blueprints Only — Not Project Replicas:</b> I deliberately built these workflows from scratch solely to demonstrate my n8n design ability. <b>This section does not contain or replicate any real client project, and includes zero actual endpoints, zero credentials, and zero client or production data</b>—all HTTP nodes use placeholder hosts and <code>REPLACE</code> markers.</p>
+
+    <div class="n8n-filters" id="n8nFilters"></div>
+    <div class="n8n-shell">
+      <div class="n8n-list" id="n8nList"></div>
+      <div class="n8n-detail" id="n8nDetail"></div>
+    </div>
+  </div>
+  <div class="n8n-modal" id="n8nModal" role="dialog" aria-label="Zoomed n8n workflow canvas">
+    <img id="n8nModalImg" src="" alt="Zoomed workflow canvas" />
   </div>
 </section>
 
@@ -823,6 +882,7 @@
       <span class="chip">Twilio <span>· WhatsApp</span></span>
       <span class="chip">Hireflix · Fireflies <span>· transcripts</span></span>
       <span class="chip">Slack <span>· status comms</span></span>
+      <span class="chip">n8n <span>· 16 mocked capability blueprints</span></span>
       <span class="chip">Executive BI <span>· funnel &amp; SLA dashboards</span></span>
       <span class="chip">Live Telemetry <span>· Railway &amp; Notion rollups</span></span>
       <span class="chip">Railway <span>· deploy</span></span>
@@ -912,6 +972,69 @@
         document.querySelectorAll('.dash-panel').forEach(function(p){ p.classList.toggle('active', p.id === 'dpanel-' + target); });
       });
     });
+
+    var N8N_DATA = [{"id": "01", "title": "Campaign Copy QA Gate", "cat": "Localization & QA", "nodes": 6, "trigger": "Manual", "types": ["manualTrigger", "code", "code", "if", "httpRequest", "noOp"], "desc": "Every marketing email and SMS goes through the same checks before it leaves: length limits, merge tags that no longer exist, links that are not secure, phrases we agreed not to use. When I ran customer email and SMS content for a region, those checks were manual and things still slipped through to a send.\n\nThis workflow takes a campaign's subject, body copy and SMS variant, runs them against the agreed rules, and holds anything with a blocker. The blockers go to the content channel with the exact line that failed, so the fix happens before the send is scheduled rather than after.\n\nWhat a client gets: a gate that runs in seconds, a record of what was checked and when, and no more apologising for a send with a broken variable in it.", "img": "assets/n8n/01.png", "hasJson": true, "jsonUrl": "assets/n8n/01.json"}, {"id": "02", "title": "SMS Segment and Encoding Check", "cat": "Recruiting & Comms", "nodes": 3, "trigger": "Webhook", "types": ["webhook", "code", "respondToWebhook"], "desc": "SMS is priced and delivered in segments, and one character outside the GSM alphabet flips a message from 160 characters a segment to 70. That is how a short reminder turns into three billable messages, or arrives split in the middle of a sentence.\n\nThis workflow takes SMS copy through a webhook, counts it in the right encoding, and returns the segment count, the characters that caused the switch and a flag for links long enough to be rewritten by a carrier. Anything calling it gets a report back in the same response.\n\nWhat a client gets: a check their own tools can call before any SMS campaign goes out, with output a copywriter can act on without reading a spec.", "img": "assets/n8n/02.png", "hasJson": true, "jsonUrl": "assets/n8n/02.json"}, {"id": "03", "title": "Help Centre Stale Page Sweep", "cat": "Docs & KM", "nodes": 5, "trigger": "Scheduled", "types": ["scheduleTrigger", "httpRequest", "xml", "code", "httpRequest"], "desc": "Help centres rot quietly. A page written for last year's release stays live, ranks in search, and sends customers down a path that no longer works. Nobody notices until a support thread quotes it back at you.\n\nThis workflow reads the help centre sitemap every Monday, compares each page's last update against the review window, and posts the pages that have gone stale into the docs channel with their age and address. The list is capped so the message stays readable and the oldest pages come first.\n\nWhat a client gets: a short weekly list instead of an audit nobody runs, and a record of which pages were reviewed and when.", "img": "assets/n8n/03.png", "hasJson": true, "jsonUrl": "assets/n8n/03.json"}, {"id": "04", "title": "Release Notes Publisher", "cat": "Docs & KM", "nodes": 8, "trigger": "Webhook", "types": ["webhook", "code", "switch", "httpRequest", "httpRequest", "httpRequest", "merge", "set"], "desc": "A release needs the same story told three ways: a changelog entry, a LinkedIn post, and a line inside the product. Written by hand that is three drafts, two of them late, and a version number that disagrees across all three.\n\nThis workflow takes the release record when it is marked shipped, builds the English and Arabic versions from the same source, and routes each format to the channel that publishes it. Every branch reports back into one log entry so the release has a single record of where it went.\n\nWhat a client gets: one input, consistent copy in both languages, and a trail that answers what was published, where, and when.", "img": "assets/n8n/04.png", "hasJson": true, "jsonUrl": "assets/n8n/04.json"}, {"id": "05", "title": "Doc Impact Triage", "cat": "Docs & KM", "nodes": 7, "trigger": "Webhook", "types": ["webhook", "code", "if", "httpRequest", "httpRequest", "httpRequest", "merge"], "desc": "Every product change carries a documentation question, and the answer usually arrives late, after the release notes are written. The people who know the answer are in the ticket, not in the docs team.\n\nThis workflow reads each new issue as it is created, scores how likely it is to change customer-facing documentation from its labels, components and change type, and routes the ones that matter into a doc task with the affected area attached. Issues that do not touch docs are labelled and taken out of the queue.\n\nWhat a client gets: documentation work that starts when the change starts, and a written reason for every call, so nobody has to guess later why a ticket did or did not get a doc task.", "img": "assets/n8n/05.png", "hasJson": true, "jsonUrl": "assets/n8n/05.json"}, {"id": "06", "title": "Recruitment Stage Router", "cat": "Recruiting & Comms", "nodes": 9, "trigger": "Webhook", "types": ["webhook", "code", "switch", "httpRequest", "httpRequest", "httpRequest", "httpRequest", "merge", "httpRequest"], "desc": "Recruitment runs on stage changes: screening, interview, offer, rejection. Each one needs a different message from a different system, and in practice one of them gets missed and the candidate sits in silence for a week.\n\nThis workflow takes the applicant record when its stage changes, normalises the fields it needs, and routes it by stage. Screening and rejection go out as email, interviews are written to the calendar, offers go out as a pack, and the recruiter gets one note in Slack. All four branches report into a single record of what was sent.\n\nWhat a client gets: a pipeline where every stage change produces the right message without anyone remembering to send it.", "img": "assets/n8n/06.png", "hasJson": true, "jsonUrl": "assets/n8n/06.json"}, {"id": "07", "title": "Interview Reminder Sequence", "cat": "Recruiting & Comms", "nodes": 6, "trigger": "Scheduled", "types": ["scheduleTrigger", "httpRequest", "splitOut", "wait", "httpRequest", "httpRequest"], "desc": "No-shows cost more than reminders do. The gap is usually timing: the booking is confirmed two weeks out and nobody sends anything the day before.\n\nThis workflow checks tomorrow's interviews every hour, holds each one until the reminder window opens, sends the candidate an SMS with the time and the joining link, and writes the send back to the record so the recruiter can see it happened.\n\nWhat a client gets: reminders that go out on their own, and a record that shows which candidates were reminded and when.", "img": "assets/n8n/07.png", "hasJson": true, "jsonUrl": "assets/n8n/07.json"}, {"id": "08", "title": "Arabic Glossary QA", "cat": "Localization & QA", "nodes": 5, "trigger": "Manual", "types": ["manualTrigger", "httpRequest", "code", "aggregate", "httpRequest"], "desc": "Glossary drift is the quiet failure in Arabic localisation. Each translator is consistent with themselves, so the text reads well, but three files use three different words for the same feature and the customer notices before anyone internal does.\n\nThis workflow takes a delivered batch, checks every approved term against the glossary, and returns the lines where the wording drifted with the expected term and what was used instead. The scorecard is filed where the review already happens.\n\nWhat a client gets: a term check that runs on every batch instead of a sample, and a report a reviewer can work through line by line.", "img": "assets/n8n/08.png", "hasJson": true, "jsonUrl": "assets/n8n/08.json"}, {"id": "09", "title": "Localisation Sample Picker", "cat": "Localization & QA", "nodes": 6, "trigger": "Scheduled", "types": ["scheduleTrigger", "httpRequest", "code", "splitOut", "httpRequest", "httpRequest"], "desc": "Reviewing every translated string is not affordable, and reviewing a random handful tells you nothing. The sample has to cover the languages, the content types and the translators that carry the risk.\n\nThis workflow pulls completed segments each week, builds a stratified sample across language, content type and translator, sorts each group by risk, assigns the rows to the right reviewer and sends the pack out. The assignment is written to the tracking system before the email leaves.\n\nWhat a client gets: a review sample that holds up when someone asks how it was chosen, and reviewers who open a list already sorted by what they own.", "img": "assets/n8n/09.png", "hasJson": true, "jsonUrl": "assets/n8n/09.json"}, {"id": "10", "title": "Single-Source Documentation Build", "cat": "Docs & KM", "nodes": 10, "trigger": "Webhook", "types": ["webhook", "httpRequest", "xml", "code", "if", "httpRequest", "httpRequest", "httpRequest", "merge", "httpRequest"], "desc": "A product guide that lives in more than one place stops being one document. The help centre, the PDF and the release announcement drift apart, and the version someone downloads is not the version they read online.\n\nThis workflow starts when the source document is published, pulls the XML, parses the topics and validates the structure before anything is built: missing sections, broken cross references, empty topics, duplicate ids. Valid sources go on to render the help centre pages and queue the PDF build from the same source. Invalid ones stop and report exactly what broke.\n\nWhat a client gets: one source, every output built from it, and a build that refuses to publish a broken guide.", "img": "assets/n8n/10.png", "hasJson": true, "jsonUrl": "assets/n8n/10.json"}, {"id": "11", "title": "Knowledge Base Gap Detector", "cat": "Docs & KM", "nodes": 9, "trigger": "Scheduled", "types": ["scheduleTrigger", "httpRequest", "code", "filter", "removeDuplicates", "if", "httpRequest", "httpRequest", "noOp"], "desc": "The topics customers ask about most are not always the topics the knowledge base covers. Nobody sees the gap because the questions are spread across tickets, chats and emails, and each one on its own looks like a one-off.\n\nThis workflow reads the week's support threads, pulls the subject of each one back to the topic behind it, groups them and keeps only the groups that cross a volume line. Each surviving topic becomes a documentation gap with its count attached, and the week's list goes to the team that writes the answers.\n\nWhat a client gets: a weekly ranked list of what customers keep asking and cannot find, built from their own words rather than a survey.", "img": "assets/n8n/11.png", "hasJson": true, "jsonUrl": "assets/n8n/11.json"}, {"id": "12", "title": "Content Calendar Sync", "cat": "Ops & Feedback", "nodes": 6, "trigger": "Scheduled", "types": ["scheduleTrigger", "httpRequest", "code", "filter", "httpRequest", "set"], "desc": "A content calendar only works if the scheduler agrees with it. In practice the plan lives in one tool, the queue lives in another, and the gap gets closed by someone copying titles across on a Friday afternoon.\n\nThis workflow reads the content calendar every morning, normalises each approved post, and pushes anything due in the next two days into the publishing queue with its channel and its time. What went out is written to a log entry with the timestamp.\n\nWhat a client gets: a calendar that actually drives the queue, and a log that answers what was scheduled, where, and when.", "img": "assets/n8n/12.png", "hasJson": true, "jsonUrl": "assets/n8n/12.json"}, {"id": "13", "title": "Meeting Decisions to Decision Log", "cat": "Ops & Feedback", "nodes": 6, "trigger": "Webhook", "types": ["webhook", "code", "if", "httpRequest", "httpRequest", "noOp"], "desc": "Decisions get made in meetings and then live in a transcript nobody reopens. Three weeks later two people remember them differently and the work restarts from the argument.\n\nThis workflow takes the transcript when it is ready, extracts the decisions with the person who owns each one, and writes them into the decision log. Owners get a short note with the decision they own, and a meeting with no decisions is filed without noise.\n\nWhat a client gets: a decision log that fills itself, and a record of who agreed to what, and when.", "img": "assets/n8n/13.png", "hasJson": true, "jsonUrl": "assets/n8n/13.json"}, {"id": "14", "title": "Translation Handoff Packager", "cat": "Localization & QA", "nodes": 10, "trigger": "Scheduled", "types": ["scheduleTrigger", "httpRequest", "code", "code", "httpRequest", "wait", "httpRequest", "if", "httpRequest", "httpRequest"], "desc": "Handing strings to a language vendor is where localisation loses time. Someone exports a file, a different file gets emailed, the vendor works from last week's version, and the drift only shows up at review.\n\nThis workflow pulls the approved source strings, diffs them against the last handoff so only what changed travels, builds the XLIFF package and sends it. It then waits and checks the job until the vendor marks it complete, updates the string status and reports the handoff.\n\nWhat a client gets: a handoff that carries only what changed, and a status that is written down instead of asked for over email.", "img": "assets/n8n/14.png", "hasJson": true, "jsonUrl": "assets/n8n/14.json"}, {"id": "15", "title": "Customer Feedback to FAQ Drafts", "cat": "Ops & Feedback", "nodes": 8, "trigger": "Scheduled", "types": ["scheduleTrigger", "httpRequest", "code", "splitOut", "httpRequest", "aggregate", "httpRequest", "httpRequest"], "desc": "Support answers the same question forty times a month and the help centre never learns from it. The answers exist, but they exist in inboxes, in the wrong shape to reuse.\n\nThis workflow reads the month's contact reasons, groups the ones that keep coming back, drafts a short answer for each group and files them as drafts for the content team to edit and approve. The review channel gets one note when the set is ready.\n\nWhat a client gets: a monthly set of FAQ drafts built from real questions, and a starting point that is not a blank page.", "img": "assets/n8n/15.png", "hasJson": true, "jsonUrl": "assets/n8n/15.json"}, {"id": "16", "title": "Internal Context Ingestion", "cat": "Docs & KM", "nodes": 7, "trigger": "Manual", "types": ["manualTrigger", "collect", "normalize", "chunk", "tag", "index", "dedupe"], "desc": "Internal Context Ingestion\n\nI built this n8n workflow to turn information spread across Slack, Google Drive, Gong, and Notion into a structured context index. The goal is to make useful context easier to find and keep the index dependable as source material changes.\n\nThe workflow starts with a manual trigger and collects documents from each source. It normalises the documents into a consistent format, splits them into manageable chunks, and tags each chunk against a defined taxonomy. It then writes the tagged content to the context index, removes duplicates, and flags stale content for review.\n\nThis project demonstrates how I use n8n to connect knowledge sources in a repeatable ingestion pipeline, structure information for retrieval, and apply basic quality checks before it reaches the index.", "img": "assets/n8n/16.png", "hasJson": false}];
+    var N8N_CATS = ['All', 'Docs & KM', 'Localization & QA', 'Recruiting & Comms', 'Ops & Feedback'];
+    var n8nCat = 'All', n8nId = N8N_DATA.length ? N8N_DATA[0].id : '';
+    var n8nFilters = document.getElementById('n8nFilters');
+    var n8nList = document.getElementById('n8nList');
+    var n8nDetail = document.getElementById('n8nDetail');
+    var n8nModal = document.getElementById('n8nModal');
+    var n8nModalImg = document.getElementById('n8nModalImg');
+
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function zoomN8n(src){ if(!n8nModal) return; n8nModalImg.src = src; n8nModal.classList.add('open'); }
+    if(n8nModal){ n8nModal.addEventListener('click', function(){ n8nModal.classList.remove('open'); }); }
+
+    function renderN8nFilters(){
+      if(!n8nFilters) return;
+      n8nFilters.innerHTML = N8N_CATS.map(function(c){
+        var cnt = c === 'All' ? N8N_DATA.length : N8N_DATA.filter(function(x){ return x.cat === c; }).length;
+        return '<button type="button" class="n8n-fbtn' + (c === n8nCat ? ' on' : '') + '" data-ncat="' + esc(c) + '">' + esc(c) + ' (' + cnt + ')</button>';
+      }).join('');
+      n8nFilters.querySelectorAll('button').forEach(function(b){
+        b.addEventListener('click', function(){
+          n8nCat = b.getAttribute('data-ncat');
+          var vis = N8N_DATA.filter(function(x){ return n8nCat === 'All' || x.cat === n8nCat; });
+          if(vis.length && !vis.some(function(x){ return x.id === n8nId; })) n8nId = vis[0].id;
+          renderN8nFilters(); renderN8nList(); renderN8nDetail();
+        });
+      });
+    }
+    function renderN8nList(){
+      if(!n8nList) return;
+      var vis = N8N_DATA.filter(function(x){ return n8nCat === 'All' || x.cat === n8nCat; });
+      n8nList.innerHTML = vis.map(function(x){
+        return '<div class="n8n-row' + (x.id === n8nId ? ' on' : '') + '" data-nid="' + esc(x.id) + '">' +
+          '<div class="n8n-rt">' + esc(x.id) + ' · ' + esc(x.title) + '</div>' +
+          '<div class="n8n-rm"><span>' + esc(x.trigger) + '</span><span>' + x.nodes + ' nodes</span><span>' + esc(x.cat) + '</span></div>' +
+        '</div>';
+      }).join('');
+      n8nList.querySelectorAll('.n8n-row').forEach(function(r){
+        r.addEventListener('click', function(){ n8nId = r.getAttribute('data-nid'); renderN8nList(); renderN8nDetail(); });
+      });
+    }
+    function renderN8nDetail(){
+      if(!n8nDetail || !N8N_DATA.length) return;
+      var x = N8N_DATA.filter(function(d){ return d.id === n8nId; })[0] || N8N_DATA[0];
+      n8nDetail.innerHTML =
+        '<div class="n8n-dh">' +
+          '<div><div style="font-family:var(--mono);font-size:.76rem;color:var(--teal)">' + esc(x.cat) + ' · Mocked Blueprint</div><h3>' + esc(x.id) + ' · ' + esc(x.title) + '</h3></div>' +
+          '<div class="n8n-badges"><span class="n8n-bdg">' + esc(x.trigger) + '</span><span class="n8n-bdg">' + x.nodes + ' nodes</span></div>' +
+        '</div>' +
+        '<div class="n8n-canvas" id="n8nCanvasZoom" title="Click to zoom"><img src="' + esc(x.img) + '" alt="' + esc(x.title) + ' mocked n8n workflow canvas" /></div>' +
+        '<p class="n8n-desc">' + esc(x.desc) + '</p>' +
+        '<div class="n8n-chips">' + x.types.map(function(t){ return '<span class="n8n-chip">' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '<div class="n8n-actions">' +
+          '<button type="button" class="n8n-btn ghost" id="n8nZoomBtn">Zoom canvas</button>' +
+          (x.hasJson ? '<a class="n8n-btn" href="' + esc(x.jsonUrl) + '" download="' + esc(x.id + '-' + x.title.replace(/\s+/g, '-')) + '.json">Download mocked JSON</a>' : '<span style="font-family:var(--mono);font-size:.76rem;color:var(--soft)">Canvas + write-up blueprint (no JSON export)</span>') +
+        '</div>';
+      var cz = document.getElementById('n8nCanvasZoom');
+      var zb = document.getElementById('n8nZoomBtn');
+      if(cz) cz.addEventListener('click', function(){ zoomN8n(x.img); });
+      if(zb) zb.addEventListener('click', function(){ zoomN8n(x.img); });
+    }
+    if(N8N_DATA.length){ renderN8nFilters(); renderN8nList(); renderN8nDetail(); }
   })();
 </script>
 

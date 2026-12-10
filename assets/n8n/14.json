@@ -1,0 +1,346 @@
+{
+ "name": "Translation Handoff Packager",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "weeksInterval": 1,
+       "triggerAtDay": [
+        3
+       ],
+       "triggerAtHour": 10,
+       "triggerAtMinute": 0
+      }
+     ]
+    }
+   },
+   "id": "n1",
+   "name": "Weekly handoff",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.example.com/strings?status=approved",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer REPLACE"
+      }
+     ]
+    }
+   },
+   "id": "n2",
+   "name": "Pull approved source strings",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const body = items[0].json;\nconst current = body.strings || [];\nconst previous = body.lastHandoff || [];\nconst seen = new Set(previous.map(s => s.key + '|' + s.source));\nconst changed = current.filter(s => !seen.has(s.key + '|' + s.source));\nreturn [{ json: { changed, changedCount: changed.length, total: current.length } }];"
+   },
+   "id": "n3",
+   "name": "Diff against last handoff",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const rows = items[0].json.changed || [];\nconst units = rows.map(r => '<trans-unit id=\"' + r.key + '\"><source>' + String(r.source).replace(/&/g, '&amp;') + '</source></trans-unit>');\nconst xliff = '<?xml version=\"1.0\" encoding=\"UTF-8\"?><xliff version=\"1.2\"><file source-language=\"en\" target-language=\"ar\">' + units.join('') + '</file></xliff>';\nreturn [{ json: { xliff, changedCount: rows.length, batch: 'handoff-' + new Date().toISOString().slice(0, 10) } }];"
+   },
+   "id": "n4",
+   "name": "Build XLIFF package",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/vendor/jobs",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { batch: $json.batch, format: 'xliff', payload: $json.xliff } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Send to language vendor",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "resume": "timeInterval",
+    "amount": 1,
+    "unit": "hours"
+   },
+   "id": "n6",
+   "name": "Wait for the vendor",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    1100,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.example.com/vendor/jobs/={{ $json.jobId }}",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer REPLACE"
+      }
+     ]
+    }
+   },
+   "id": "n7",
+   "name": "Check job status",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c93396",
+       "leftValue": "={{ $json.status }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "equals",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n8",
+   "name": "Still processing?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1540,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "PATCH",
+    "url": "https://api.example.com/strings/status",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { batch: $json.batch, status: 'in review' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n9",
+   "name": "Update string status",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1760,
+    -120
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/chat/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { channel: '#localisation', text: 'Handoff ' + $json.batch + ' came back with ' + $json.strings + ' strings.' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n10",
+   "name": "Report the handoff",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1980,
+    -120
+   ]
+  }
+ ],
+ "connections": {
+  "Weekly handoff": {
+   "main": [
+    [
+     {
+      "node": "Pull approved source strings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pull approved source strings": {
+   "main": [
+    [
+     {
+      "node": "Diff against last handoff",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Diff against last handoff": {
+   "main": [
+    [
+     {
+      "node": "Build XLIFF package",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build XLIFF package": {
+   "main": [
+    [
+     {
+      "node": "Send to language vendor",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send to language vendor": {
+   "main": [
+    [
+     {
+      "node": "Wait for the vendor",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Wait for the vendor": {
+   "main": [
+    [
+     {
+      "node": "Check job status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check job status": {
+   "main": [
+    [
+     {
+      "node": "Still processing?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Still processing?": {
+   "main": [
+    [
+     {
+      "node": "Update string status",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Wait for the vendor",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Update string status": {
+   "main": [
+    [
+     {
+      "node": "Report the handoff",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

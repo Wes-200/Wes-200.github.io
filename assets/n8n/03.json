@@ -1,0 +1,150 @@
+{
+ "name": "Help Centre Stale Page Sweep",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "weeksInterval": 1,
+       "triggerAtDay": [
+        1
+       ],
+       "triggerAtHour": 9,
+       "triggerAtMinute": 0
+      }
+     ]
+    }
+   },
+   "id": "n1",
+   "name": "Weekly sweep",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://help.example.com/sitemap.xml",
+    "options": {}
+   },
+   "id": "n2",
+   "name": "Fetch help centre sitemap",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "xmlToJson",
+    "dataPropertyName": "data",
+    "options": {}
+   },
+   "id": "n3",
+   "name": "Parse sitemap",
+   "type": "n8n-nodes-base.xml",
+   "typeVersion": 1,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const pages = items[0].json.urlset.url || [];\nconst windowDays = 180;\nconst now = Date.now();\nconst stale = [];\nfor (const p of pages) {\n  const modified = Date.parse(p.lastmod || '');\n  if (isNaN(modified)) continue;\n  const ageDays = Math.floor((now - modified) / 86400000);\n  if (ageDays > windowDays) stale.push({ url: p.loc, ageDays, lastmod: p.lastmod });\n}\nstale.sort((a, b) => b.ageDays - a.ageDays);\nreturn stale.slice(0, 25).map(s => ({ json: s }));"
+   },
+   "id": "n4",
+   "name": "Flag pages past review window",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/chat/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { channel: '#docs-team', text: $items().length + ' help pages are past the review window. Oldest: ' + ($items()[0].json.url || 'none') } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Post digest to docs channel",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Weekly sweep": {
+   "main": [
+    [
+     {
+      "node": "Fetch help centre sitemap",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fetch help centre sitemap": {
+   "main": [
+    [
+     {
+      "node": "Parse sitemap",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Parse sitemap": {
+   "main": [
+    [
+     {
+      "node": "Flag pages past review window",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Flag pages past review window": {
+   "main": [
+    [
+     {
+      "node": "Post digest to docs channel",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

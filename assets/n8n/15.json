@@ -1,0 +1,261 @@
+{
+ "name": "Customer Feedback to FAQ Drafts",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "months",
+       "monthsInterval": 1,
+       "triggerAtDay": 1,
+       "triggerAtHour": 8,
+       "triggerAtMinute": 0
+      }
+     ]
+    }
+   },
+   "id": "n1",
+   "name": "Monthly FAQ sweep",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.example.com/support/reasons?window=30d",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer REPLACE"
+      }
+     ]
+    }
+   },
+   "id": "n2",
+   "name": "Pull contact reasons",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const rows = items[0].json.contactReasons || [];\nconst groups = {};\nfor (const r of rows) {\n  const key = String(r.reason || 'other').toLowerCase().replace(/\\s+/g, '-');\n  groups[key] = groups[key] || { topic: key, count: 0, examples: [] };\n  groups[key].count += 1;\n  if (groups[key].examples.length < 3 && r.detail) groups[key].examples.push(r.detail);\n}\nconst recurring = Object.values(groups).filter(g => g.count >= 5).sort((a, b) => b.count - a.count);\nreturn [{ json: { groups: recurring, topics: recurring.length } }];"
+   },
+   "id": "n3",
+   "name": "Group recurring questions",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "fieldToSplitOut": "groups",
+    "options": {}
+   },
+   "id": "n4",
+   "name": "One topic at a time",
+   "type": "n8n-nodes-base.splitOut",
+   "typeVersion": 1,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/llm/draft",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { topic: $json.topic, examples: $json.examples, style: 'help centre, plain English, under 120 words' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Draft an FAQ answer",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "aggregate": "aggregateAllItemData",
+    "options": {}
+   },
+   "id": "n6",
+   "name": "Collect the drafts",
+   "type": "n8n-nodes-base.aggregate",
+   "typeVersion": 1,
+   "position": [
+    1100,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/pages",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { parent: { database_id: 'REPLACE' }, properties: { Name: { title: [{ text: { content: 'FAQ drafts ' + $now.toFormat('yyyy-MM') } }] }, Count: { number: $json.data.length } } } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      },
+      {
+       "name": "workspace platform-Version",
+       "value": "2022-06-28"
+      }
+     ]
+    }
+   },
+   "id": "n7",
+   "name": "File FAQ drafts",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/chat/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { channel: '#content-review', text: $json.data.length + ' FAQ drafts are ready for review.' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n8",
+   "name": "Send for review",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Monthly FAQ sweep": {
+   "main": [
+    [
+     {
+      "node": "Pull contact reasons",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pull contact reasons": {
+   "main": [
+    [
+     {
+      "node": "Group recurring questions",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Group recurring questions": {
+   "main": [
+    [
+     {
+      "node": "One topic at a time",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "One topic at a time": {
+   "main": [
+    [
+     {
+      "node": "Draft an FAQ answer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Draft an FAQ answer": {
+   "main": [
+    [
+     {
+      "node": "Collect the drafts",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Collect the drafts": {
+   "main": [
+    [
+     {
+      "node": "File FAQ drafts",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "File FAQ drafts": {
+   "main": [
+    [
+     {
+      "node": "Send for review",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

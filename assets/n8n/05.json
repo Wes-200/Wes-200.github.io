@@ -1,0 +1,243 @@
+{
+ "name": "Doc Impact Triage",
+ "nodes": [
+  {
+   "parameters": {
+    "path": "issue-created",
+    "httpMethod": "POST",
+    "responseMode": "onReceived",
+    "options": {}
+   },
+   "id": "n1",
+   "name": "Issue created",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const docLabels = ['customer-facing', 'help-centre', 'release-note', 'api-change'];\nconst out = [];\nfor (const item of items) {\n  const issue = item.json;\n  const hits = (issue.labels || []).filter(l => docLabels.includes(l));\n  const areas = issue.components || [];\n  const score = hits.length * 2 + (areas.length ? 1 : 0) + (issue.changeType === 'breaking' ? 3 : 0);\n  out.push({ json: { key: issue.key, summary: issue.summary, score, needsWriter: score >= 3, areas, hits } });\n}\nreturn out;"
+   },
+   "id": "n2",
+   "name": "Score documentation impact",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c31666",
+       "leftValue": "={{ $json.needsWriter }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n3",
+   "name": "Needs a writer?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/projects/REPLACE/issues",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { fields: { project: { key: 'DOCS' }, summary: 'Documentation for ' + $json.key + ': ' + $json.summary, issuetype: { name: 'Task' }, description: 'Impact score ' + $json.score } } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n4",
+   "name": "Create doc task",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    -140
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/chat/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { channel: '#docs-team', text: 'New doc task for ' + $json.key + ' (score ' + $json.score + ')' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Post to docs channel",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    -140
+   ]
+  },
+  {
+   "parameters": {
+    "method": "PUT",
+    "url": "https://api.example.com/projects/REPLACE/issues",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { fields: { labels: ['no-doc-impact'] } } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n6",
+   "name": "Label as no doc impact",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    140
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 2,
+    "options": {}
+   },
+   "id": "n7",
+   "name": "Close out triage",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    1100,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Issue created": {
+   "main": [
+    [
+     {
+      "node": "Score documentation impact",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Score documentation impact": {
+   "main": [
+    [
+     {
+      "node": "Needs a writer?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Needs a writer?": {
+   "main": [
+    [
+     {
+      "node": "Create doc task",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Label as no doc impact",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Create doc task": {
+   "main": [
+    [
+     {
+      "node": "Post to docs channel",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Post to docs channel": {
+   "main": [
+    [
+     {
+      "node": "Close out triage",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Label as no doc impact": {
+   "main": [
+    [
+     {
+      "node": "Close out triage",
+      "type": "main",
+      "index": 1
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

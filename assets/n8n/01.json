@@ -1,0 +1,170 @@
+{
+ "name": "Campaign Copy QA Gate",
+ "nodes": [
+  {
+   "parameters": {},
+   "id": "n1",
+   "name": "Campaign ready for check",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "return [{ json: {\n  campaign: 'Q4 retention email and SMS',\n  subject: 'Your plan changes on 1 January',\n  body: 'Hello {{customer.first_name}}, your plan renews on {{plan.renewal_date}}. Review the details before it does.',\n  sms: 'Hi {{customer.first_name}}, your plan renews on {{plan.renewal_date}}. Review it here: https://example.com/renew',\n  allowedTags: ['customer.first_name', 'plan.renewal_date'],\n  links: ['https://example.com/renew']\n}}];"
+   },
+   "id": "n2",
+   "name": "Campaign copy and rules",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const rules = { maxSubject: 62, maxSms: 160, banned: ['free!!!', 'act now', 'guaranteed'], tag: /\\{\\{\\s*[\\w.]+\\s*\\}\\}/g };\nconst out = [];\nfor (const item of items) {\n  const c = item.json;\n  const blockers = [];\n  const warnings = [];\n  if (c.subject.length > rules.maxSubject) blockers.push('Subject is ' + c.subject.length + ' characters, limit ' + rules.maxSubject);\n  const used = c.body.match(rules.tag) || [];\n  const unknown = used.filter(t => !c.allowedTags.includes(t.replace(/[{}\\s]/g, '')));\n  if (unknown.length) blockers.push('Unknown merge tag: ' + unknown.join(', '));\n  if (!c.sms || c.sms.length > rules.maxSms) warnings.push('SMS variant over ' + rules.maxSms + ' characters');\n  for (const phrase of rules.banned) {\n    if ((c.body + ' ' + c.sms).toLowerCase().includes(phrase)) warnings.push('Banned phrase: ' + phrase);\n  }\n  const broken = c.links.filter(l => !l.startsWith('https://'));\n  if (broken.length) blockers.push('Link is not HTTPS: ' + broken.join(', '));\n  out.push({ json: { campaign: c.campaign, blockers, warnings, checkedAt: new Date().toISOString() } });\n}\nreturn out;"
+   },
+   "id": "n3",
+   "name": "Check against rules",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c83478",
+       "leftValue": "={{ $json.blockers.length }}",
+       "rightValue": 0,
+       "operator": {
+        "type": "number",
+        "operation": "gt"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n4",
+   "name": "Blockers found?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/chat/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { channel: '#content-ops', text: 'Copy held for ' + $json.campaign + ': ' + $json.blockers.join('; ') } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Alert content ops",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    -110
+   ]
+  },
+  {
+   "parameters": {},
+   "id": "n6",
+   "name": "Hold for send",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    880,
+    110
+   ]
+  }
+ ],
+ "connections": {
+  "Campaign ready for check": {
+   "main": [
+    [
+     {
+      "node": "Campaign copy and rules",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Campaign copy and rules": {
+   "main": [
+    [
+     {
+      "node": "Check against rules",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check against rules": {
+   "main": [
+    [
+     {
+      "node": "Blockers found?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Blockers found?": {
+   "main": [
+    [
+     {
+      "node": "Alert content ops",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Hold for send",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

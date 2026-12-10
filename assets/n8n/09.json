@@ -1,0 +1,196 @@
+{
+ "name": "Localisation Sample Picker",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "weeksInterval": 1,
+       "triggerAtDay": [
+        1
+       ],
+       "triggerAtHour": 8,
+       "triggerAtMinute": 0
+      }
+     ]
+    }
+   },
+   "id": "n1",
+   "name": "Weekly sampling run",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://api.example.com/localisation/segments?status=complete",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer REPLACE"
+      }
+     ]
+    }
+   },
+   "id": "n2",
+   "name": "Pull completed segments",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const segments = items[0].json.segments || [];\nconst strata = {};\nfor (const s of segments) {\n  const key = [s.language, s.contentType, s.translator].join('|');\n  (strata[key] = strata[key] || []).push(s);\n}\nconst sample = [];\nfor (const key of Object.keys(strata)) {\n  const rows = strata[key].sort((a, b) => (b.riskScore || 0) - (a.riskScore || 0)).slice(0, 8);\n  sample.push(...rows);\n}\nreturn [{ json: { sample, strata: Object.keys(strata).length, sampledAt: new Date().toISOString() } }];"
+   },
+   "id": "n3",
+   "name": "Build stratified sample",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "fieldToSplitOut": "sample",
+    "options": {}
+   },
+   "id": "n4",
+   "name": "One row per segment",
+   "type": "n8n-nodes-base.splitOut",
+   "typeVersion": 1,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/localisation/reviews",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { segmentId: $json.id, reviewer: $json.reviewer || 'unassigned', language: $json.language } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n5",
+   "name": "Assign to reviewer",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.example.com/email/send",
+    "options": {},
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { From: 'localisation@example.com', To: $json.reviewerEmail || 'reviewers@example.com', Subject: 'Review pack for ' + $json.language, TextBody: 'Your sample is ready in the review queue.' } }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    }
+   },
+   "id": "n6",
+   "name": "Email reviewer pack",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Weekly sampling run": {
+   "main": [
+    [
+     {
+      "node": "Pull completed segments",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pull completed segments": {
+   "main": [
+    [
+     {
+      "node": "Build stratified sample",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build stratified sample": {
+   "main": [
+    [
+     {
+      "node": "One row per segment",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "One row per segment": {
+   "main": [
+    [
+     {
+      "node": "Assign to reviewer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assign to reviewer": {
+   "main": [
+    [
+     {
+      "node": "Email reviewer pack",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}
