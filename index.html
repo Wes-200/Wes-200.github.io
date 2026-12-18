@@ -63,9 +63,11 @@
   /* ---------- nav ---------- */
   nav{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.86);
     backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
-  nav .brand{font-family:var(--mono);font-weight:600;color:var(--ink);font-size:.92rem;cursor:pointer}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
+  nav .brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:600;color:var(--ink);font-size:.94rem;letter-spacing:-0.01em;cursor:pointer;white-space:nowrap;flex-shrink:0}
+  nav .brand svg{display:block;width:30px;height:30px;flex-shrink:0}
   nav .brand:hover{color:var(--accent);text-decoration:none}
+  @media(max-width:1120px) and (min-width:981px){nav .brand-name{display:none}}
   nav .links{display:flex;gap:15px;font-size:.86rem;align-items:center}
   nav .links a{color:var(--muted)}
   nav .links a:hover{color:var(--ink);text-decoration:none}
@@ -307,7 +309,19 @@
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="#top">WM</a>
+    <a class="brand" href="#top" aria-label="Wessam Mandour — Back to top">
+      <svg viewBox="0 0 36 36" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><linearGradient id="navWfGrad" x1="8" y1="12" x2="28" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#5eead4"/><stop offset="1" stop-color="#7c9eff"/></linearGradient></defs>
+        <rect x="1" y="1" width="34" height="34" rx="9" fill="#161b22" stroke="#2a3240" stroke-width="1.5"/>
+        <path d="M8.5 11.5L13 24.5L18 14.5L23 24.5L27.5 11.5" stroke="url(#navWfGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="8.5" cy="11.5" r="2.2" fill="#5eead4"/>
+        <circle cx="18" cy="14.5" r="2.2" fill="#e6edf3"/>
+        <circle cx="27.5" cy="11.5" r="2.2" fill="#7c9eff"/>
+        <circle cx="13" cy="24.5" r="1.9" fill="#5eead4"/>
+        <circle cx="23" cy="24.5" r="1.9" fill="#7c9eff"/>
+      </svg>
+      <span class="brand-name">Wessam Mandour</span>
+    </a>
     <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
     <div class="links">
       <a href="#top">Video</a>
