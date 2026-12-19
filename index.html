@@ -368,19 +368,20 @@
       <p class="eyebrow">Walkthrough</p>
       <button type="button" id="unmutePill" class="vunmute" aria-label="Watch walkthrough with voiceover from the start">
         <span class="dot" aria-hidden="true"></span>
-        <span>Muted preview · Watch with voiceover (0:00)</span>
+        <span id="unmuteLabel">Muted preview · Watch with voiceover (0:00)</span>
       </button>
     </div>
     <div class="frame">
       <div class="vwrap">
-        <video id="demoVid" src="assets/demo.mp4?v=11" poster="assets/demo-poster.jpg?v=11" autoplay muted loop playsinline controls preload="metadata"></video>
+        <video id="demoVid" src="assets/demo.mp4?v=12" poster="assets/demo-poster.jpg?v=12" autoplay muted playsinline controls preload="metadata"></video>
       </div>
       <div id="subCue" class="vcue" aria-live="off"></div>
       <div class="vbar">
-        <span>Workflow execution demo (2:01) &middot; starts muted &middot; unmute restarts from 0:00</span>
+        <span>Workflow execution demo (2:26) &middot; starts muted &middot; stops on contact screen</span>
         <div class="vacts">
+          <button type="button" id="restartBtn" class="vcc" aria-label="Start walkthrough over from 0:00 with voiceover">&#8635; Start over</button>
           <button type="button" id="ccToggle" class="vcc on" aria-pressed="true">CC: On</button>
-          <a class="vdl" href="assets/demo.mp4?v=11" download>&darr; Download video</a>
+          <a class="vdl" href="assets/demo.mp4?v=12" download>&darr; Download video</a>
         </div>
       </div>
     </div>
@@ -971,28 +972,32 @@
       t.classList.toggle('show', window.scrollY > 320);
     });
     var v=document.getElementById('demoVid'), pill=document.getElementById('unmutePill'),
+      pillLbl=document.getElementById('unmuteLabel'), restartBtn=document.getElementById('restartBtn'),
       cue=document.getElementById('subCue'), ccBtn=document.getElementById('ccToggle');
     if(v){
       var ccOn=true, rewoundOnUnmute=false;
       var CUES=[
-        [1.0,2.75,"Hi, I'm Wessam Mandour."],
-        [2.75,10.0,"Instead of scrolling through static slides, let's look at how my automations actually run in production, using sanitized data."],
-        [10.3,13.8,"First, our Python and FastAPI role-matching engine."],
-        [13.9,19.2,"When a role flips to Ready to Match in Notion, a webhook queues the run and updates Slack."],
-        [19.4,26.9,"Rather than sending 40,000 profiles straight to an LLM, local keyword and eligibility filters cut the pool in half first,"],
-        [26.95,29.9,"saving roughly 20,000 API calls."],
-        [30.0,38.1,"DeepSeek then scores the rest under a global concurrency cap, with automatic Retry-After backoff and idempotent Notion write-backs."],
-        [38.2,43.5,"At the same time, 14 independent Node and Express services run the candidate flow."],
-        [43.6,51.5,"As soon as someone applies, the CV parser extracts details with regex and pdf-parse and updates Notion in under a minute."],
-        [51.6,58.9,"Outreach runs over Postmark email and Twilio WhatsApp, sending over 2,000 messages a day inside strict rate caps,"],
-        [58.95,64.9,"keeping bounces under 1% and cutting WhatsApp reminders from three days to under 60 seconds."],
-        [65.0,74.7,"And when a screening interview finishes on Hireflix or Fireflies, the service polls until every answer is transcribed, scores it, and updates Notion in about a minute."],
-        [74.8,76.6,"None of this is hard-coded."],
-        [76.7,88.1,"One codebase switches Notion databases, DeepSeek Flash or Pro, or three staggered WhatsApp schedules using environment variables alone, redeploying in five minutes with zero forks."],
-        [88.2,101.0,"Beyond those production services, the portfolio also includes 16 mocked n8n workflows built from scratch solely to demonstrate an n8n architecture across docs, localization, recruiting, and ops,"],
-        [101.05,105.8,"with no real endpoints, no client data, and downloadable blueprints."],
-        [105.9,109.0,"Finally, every system ships with live reporting."],
-        [109.1,119.0,"Every workflow feeds Notion views, Slack telemetry, and Executive BI dashboards so senior stakeholders can verify SLAs and cost savings at a glance."]
+        [1.0,3.0,"Hi, I'm Wessam Mandour."],
+        [3.0,10.65,"Instead of scrolling through static slides, let's look at how my automations actually run in production, using sanitized data."],
+        [10.7,14.6,"First, our Python and FastAPI role-matching engine."],
+        [14.65,20.35,"When a role flips to Ready to Match in Notion, a webhook queues the run and updates Slack."],
+        [20.4,28.2,"Rather than sending 40,000 profiles straight to an LLM, local keyword and eligibility filters cut the pool in half first,"],
+        [28.25,31.3,"saving roughly 20,000 API calls."],
+        [31.35,39.65,"DeepSeek then scores the rest under a global concurrency cap, with automatic Retry-After backoff and idempotent Notion write-backs."],
+        [39.7,45.2,"At the same time, 14 independent Node and Express services run the candidate flow."],
+        [45.25,53.35,"As soon as someone applies, the CV parser extracts details with regex and pdf-parse and updates Notion in under a minute."],
+        [53.4,61.0,"Outreach runs over Postmark email and Twilio WhatsApp, sending over 2,000 messages a day inside strict rate caps,"],
+        [61.05,67.25,"keeping bounces under 1% and cutting WhatsApp reminders from three days to under 60 seconds."],
+        [67.3,77.3,"And when a screening interview finishes on Hireflix or Fireflies, the service polls until every answer is transcribed, scores it, and updates Notion in about a minute."],
+        [77.35,79.15,"None of this is hard-coded."],
+        [79.2,91.0,"One codebase switches Notion databases, DeepSeek Flash or Pro, or three staggered WhatsApp schedules using environment variables alone, redeploying in five minutes with zero forks."],
+        [91.05,106.9,"Beyond those production services, the portfolio also includes 16 mocked n8n workflows built from scratch to show n8n architecture across documentation, localization, recruiting, and ops, with zero real endpoints or client data."],
+        [106.95,115.7,"You can inspect every visual canvas and download 15 importable blueprints: Campaign Copy QA checks links and variables before sends;"],
+        [115.75,121.05,"Recruitment Stage Router branches updates across email, calendar, offers, and Slack;"],
+        [121.1,125.5,"Knowledge Base Gap Detector clusters support tickets to surface missing docs;"],
+        [125.55,130.5,"and Translation Handoff Packager diffs strings and polls vendor status in a wait loop."],
+        [130.55,134.0,"Finally, every system ships with live reporting."],
+        [134.05,143.68,"Every workflow feeds Notion views, Slack telemetry, and Executive BI dashboards so senior stakeholders can verify SLAs and cost savings at a glance."]
       ];
       function syncCue(){
         if(!cue) return;
@@ -1007,22 +1012,31 @@
       function startWithVoice(){
         rewoundOnUnmute=true;
         v.muted=false;
-        v.loop=false;
         v.currentTime=0;
         if(pill) pill.classList.add('hide');
+        if(restartBtn) restartBtn.classList.remove('on');
         var p=v.play(); if(p && p.catch) p.catch(function(){});
         syncCue();
       }
       if(pill) pill.addEventListener('click', startWithVoice);
+      if(restartBtn) restartBtn.addEventListener('click', startWithVoice);
       v.addEventListener('volumechange', function(){
         if(!v.muted){
           if(!rewoundOnUnmute){
             rewoundOnUnmute=true;
-            v.loop=false;
             if(v.currentTime>1.2 && v.currentTime<45) v.currentTime=0;
           }
           if(pill) pill.classList.add('hide');
         }
+      });
+      v.addEventListener('ended', function(){
+        v.pause();
+        if(restartBtn) restartBtn.classList.add('on');
+        if(pill){
+          if(pillLbl) pillLbl.textContent='Ended on contact card · Start over with voiceover (0:00)';
+          pill.classList.remove('hide');
+        }
+        syncCue();
       });
       v.addEventListener('timeupdate', syncCue);
       v.addEventListener('seeked', syncCue);
