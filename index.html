@@ -88,13 +88,34 @@
 
   /* ---------- video hero ---------- */
   .videohero{border-top:none;padding:26px 0 8px}
+  .vhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  .vhead .eyebrow{margin:0}
   .frame{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .vwrap{position:relative;background:#0a0e14}
   .frame video{display:block;width:100%;height:auto;background:#0a0e14}
-  .vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  .vunmute{display:inline-flex;align-items:center;gap:8px;
+    background:rgba(94,234,212,.12);color:var(--accent);border:1px solid var(--accent);
+    border-radius:999px;padding:6px 14px;font-family:var(--sans);font-size:.83rem;font-weight:600;cursor:pointer;
+    transition:background .15s,color .15s,opacity .2s}
+  .vunmute:hover{background:var(--accent);color:#06231f}
+  .vunmute .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}
+  .vunmute.hide{display:none}
+  .vcue{display:none;align-items:center;justify-content:center;min-height:42px;padding:8px 18px;
+    background:#0a0e14;border-top:1px solid var(--line);color:#e6edf3;font-size:.88rem;line-height:1.4;text-align:center}
+  .vcue.show{display:flex}
+  .vbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
     padding:12px 18px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+  .vacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .vcc{font-family:var(--mono);font-size:.8rem;color:var(--ink);background:var(--bg);
+    border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .vcc.on{border-color:var(--accent);color:var(--accent)}
   .vdl{font-family:var(--mono);font-size:.82rem;color:var(--accent);
     border:1px solid var(--line);padding:7px 14px;border-radius:8px;white-space:nowrap}
   .vdl:hover{border-color:var(--accent);text-decoration:none}
+  @media(max-width:640px){
+    .vunmute{padding:6px 11px;font-size:.78rem}
+    .vcue{font-size:.8rem;padding:7px 12px}
+  }
 
   /* ---------- hero ---------- */
   .hero{padding:30px 0 56px}
@@ -309,7 +330,7 @@
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Wessam Mandour — Back to top">
+    <a class="brand" href="#top" aria-label="Wessam Mandour — Back to top" title="wes-200 (HTTP 200 OK) · connected-node W">
       <svg viewBox="0 0 36 36" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs><linearGradient id="navWfGrad" x1="8" y1="12" x2="28" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#5eead4"/><stop offset="1" stop-color="#7c9eff"/></linearGradient></defs>
         <rect x="1" y="1" width="34" height="34" rx="9" fill="#161b22" stroke="#2a3240" stroke-width="1.5"/>
@@ -343,12 +364,24 @@
 <!-- ============ VIDEO (top of page) ============ -->
 <section class="videohero" id="top">
   <div class="wrap">
-    <p class="eyebrow">Walkthrough</p>
+    <div class="vhead">
+      <p class="eyebrow">Walkthrough</p>
+      <button type="button" id="unmutePill" class="vunmute" aria-label="Watch walkthrough with voiceover from the start">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Muted preview · Watch with voiceover (0:00)</span>
+      </button>
+    </div>
     <div class="frame">
-      <video src="assets/demo.mp4?v=11" poster="assets/demo-poster.jpg?v=11" autoplay muted loop playsinline controls preload="metadata"></video>
+      <div class="vwrap">
+        <video id="demoVid" src="assets/demo.mp4?v=11" poster="assets/demo-poster.jpg?v=11" autoplay muted loop playsinline controls preload="metadata"></video>
+      </div>
+      <div id="subCue" class="vcue" aria-live="off"></div>
       <div class="vbar">
-        <span>Workflow execution demo (2:01) &middot; plays automatically &middot; tap <b style="color:var(--ink)">unmute</b> for audio</span>
-        <a class="vdl" href="assets/demo.mp4?v=11" download>&darr; Download video</a>
+        <span>Workflow execution demo (2:01) &middot; starts muted &middot; unmute restarts from 0:00</span>
+        <div class="vacts">
+          <button type="button" id="ccToggle" class="vcc on" aria-pressed="true">CC: On</button>
+          <a class="vdl" href="assets/demo.mp4?v=11" download>&darr; Download video</a>
+        </div>
       </div>
     </div>
   </div>
@@ -926,6 +959,7 @@
       <a href="cv.html" target="_blank" rel="noopener">View CV online</a>
     </p>
     <p class="muted" style="font-size:.82rem">All client names, database identifiers, and proprietary data have been removed. Architecture and technical practices are described generically. Code excerpts are illustrative reconstructions, not production source.</p>
+    <p class="muted" style="font-size:.78rem;font-family:var(--mono);opacity:.85;margin-top:8px">wes-200 (HTTP 200 OK) · node-graph W mark — APIs that respond cleanly and workflows connected end-to-end.</p>
   </div>
 </footer>
 
@@ -936,6 +970,72 @@
     window.addEventListener('scroll',function(){
       t.classList.toggle('show', window.scrollY > 320);
     });
+    var v=document.getElementById('demoVid'), pill=document.getElementById('unmutePill'),
+      cue=document.getElementById('subCue'), ccBtn=document.getElementById('ccToggle');
+    if(v){
+      var ccOn=true, rewoundOnUnmute=false;
+      var CUES=[
+        [1.0,2.75,"Hi, I'm Wessam Mandour."],
+        [2.75,10.0,"Instead of scrolling through static slides, let's look at how my automations actually run in production, using sanitized data."],
+        [10.3,13.8,"First, our Python and FastAPI role-matching engine."],
+        [13.9,19.2,"When a role flips to Ready to Match in Notion, a webhook queues the run and updates Slack."],
+        [19.4,26.9,"Rather than sending 40,000 profiles straight to an LLM, local keyword and eligibility filters cut the pool in half first,"],
+        [26.95,29.9,"saving roughly 20,000 API calls."],
+        [30.0,38.1,"DeepSeek then scores the rest under a global concurrency cap, with automatic Retry-After backoff and idempotent Notion write-backs."],
+        [38.2,43.5,"At the same time, 14 independent Node and Express services run the candidate flow."],
+        [43.6,51.5,"As soon as someone applies, the CV parser extracts details with regex and pdf-parse and updates Notion in under a minute."],
+        [51.6,58.9,"Outreach runs over Postmark email and Twilio WhatsApp, sending over 2,000 messages a day inside strict rate caps,"],
+        [58.95,64.9,"keeping bounces under 1% and cutting WhatsApp reminders from three days to under 60 seconds."],
+        [65.0,74.7,"And when a screening interview finishes on Hireflix or Fireflies, the service polls until every answer is transcribed, scores it, and updates Notion in about a minute."],
+        [74.8,76.6,"None of this is hard-coded."],
+        [76.7,88.1,"One codebase switches Notion databases, DeepSeek Flash or Pro, or three staggered WhatsApp schedules using environment variables alone, redeploying in five minutes with zero forks."],
+        [88.2,101.0,"Beyond those production services, the portfolio also includes 16 mocked n8n workflows built from scratch solely to demonstrate an n8n architecture across docs, localization, recruiting, and ops,"],
+        [101.05,105.8,"with no real endpoints, no client data, and downloadable blueprints."],
+        [105.9,109.0,"Finally, every system ships with live reporting."],
+        [109.1,119.0,"Every workflow feeds Notion views, Slack telemetry, and Executive BI dashboards so senior stakeholders can verify SLAs and cost savings at a glance."]
+      ];
+      function syncCue(){
+        if(!cue) return;
+        if(!ccOn){ cue.textContent=''; cue.classList.remove('show'); return; }
+        var ct=v.currentTime, txt='';
+        for(var i=0;i<CUES.length;i++){
+          if(ct>=CUES[i][0] && ct<=CUES[i][1]){ txt=CUES[i][2]; break; }
+        }
+        cue.textContent=txt;
+        cue.classList.toggle('show', !!txt);
+      }
+      function startWithVoice(){
+        rewoundOnUnmute=true;
+        v.muted=false;
+        v.loop=false;
+        v.currentTime=0;
+        if(pill) pill.classList.add('hide');
+        var p=v.play(); if(p && p.catch) p.catch(function(){});
+        syncCue();
+      }
+      if(pill) pill.addEventListener('click', startWithVoice);
+      v.addEventListener('volumechange', function(){
+        if(!v.muted){
+          if(!rewoundOnUnmute){
+            rewoundOnUnmute=true;
+            v.loop=false;
+            if(v.currentTime>1.2 && v.currentTime<45) v.currentTime=0;
+          }
+          if(pill) pill.classList.add('hide');
+        }
+      });
+      v.addEventListener('timeupdate', syncCue);
+      v.addEventListener('seeked', syncCue);
+      if(ccBtn){
+        ccBtn.addEventListener('click', function(){
+          ccOn=!ccOn;
+          ccBtn.classList.toggle('on', ccOn);
+          ccBtn.setAttribute('aria-pressed', ccOn ? 'true' : 'false');
+          ccBtn.textContent=ccOn ? 'CC: On' : 'CC: Off';
+          syncCue();
+        });
+      }
+    }
     var nav=document.querySelector('nav'), tog=document.querySelector('.navtoggle');
     if(tog){
       tog.addEventListener('click',function(){
